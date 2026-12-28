@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 46,
+    "description": "Optional FPV Addon: hides vanilla 1P hand mesh so ModelEngine FPV arms take over cleanly"
+  }
+}

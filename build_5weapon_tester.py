@@ -102,8 +102,13 @@ html = f"""<!DOCTYPE html>
   </div>
 
   <div class="row">
-    <button id="btn1p" class="active" style="flex:1" onclick="setCam('1p')">1st Person</button>
+    <button id="btn1p" class="active" style="flex:1" onclick="setCam('1p')">1st Person (FPV)</button>
     <button id="btn3p" style="flex:1" onclick="setCam('3p')">3rd Person</button>
+  </div>
+  <div class="row" style="align-items:center;">
+    <input id="skinInput" type="text" value="TewTus" placeholder="Minecraft IGN (e.g. TewTus)" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#f1f5f9;font-size:11.5px;outline:none;">
+    <button onclick="loadPlayerSkin()" style="padding:6px 9px;">ใช้สกิน</button>
+    <button id="btnFpvArms" class="active" onclick="toggleFpvArms()" style="padding:6px 8px;">แขน FPV</button>
   </div>
   <div class="row">
     <button class="primary" onclick="triggerAttack()">คลิกตี / ยิง / ร่าย (LMB / Space)</button>
@@ -277,9 +282,90 @@ function buildWeaponMesh(data, gripY) {{
   return group;
 }}
 
+// Build textured Minecraft Player-Skin Arm (supports live 64x64 Minecraft skins OR crisp default Steve arm!)
+function makeDefaultArmCanvas() {{
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const x = c.getContext('2d');
+  // Standard 64x64 MC Skin Right Arm region (40..56, 16..32) + Left Arm (32..48, 48..64)
+  const paintArm = (ox, oy) => {{
+    x.fillStyle = '#367c92'; x.fillRect(ox, oy, 16, 4);
+    x.fillStyle = '#4898ae'; x.fillRect(ox + 4, oy, 4, 4);
+    x.fillStyle = '#5caecc'; x.fillRect(ox, oy + 4, 16, 1);
+    x.fillStyle = '#cea27e'; x.fillRect(ox, oy + 5, 16, 11);
+    x.fillStyle = '#e0b692'; x.fillRect(ox + 4, oy + 5, 4, 11);
+    x.fillStyle = '#b68866'; x.fillRect(ox + 12, oy + 5, 4, 11);
+  }};
+  paintArm(40, 16); paintArm(32, 48);
+  return c;
+}}
+const fpvSkinTex = new THREE.CanvasTexture(makeDefaultArmCanvas());
+fpvSkinTex.magFilter = fpvSkinTex.minFilter = THREE.NearestFilter;
+fpvSkinTex.colorSpace = THREE.SRGBColorSpace;
+const fpvArmMat = new THREE.MeshLambertMaterial({{ map: fpvSkinTex }});
+
+function makeSkinArmMesh(isLeft) {{
+  const geo = new THREE.BoxGeometry(0.19, 0.56, 0.19);
+  const uv = geo.attributes.uv;
+  // Standard MC 64x64 arm UV boxes (right arm: x=40,y=16; left arm: x=32,y=48)
+  const ox = isLeft ? 32 : 40, oy = isLeft ? 48 : 16;
+  const setFace = (fi, u0, v0, u1, v1) => {{
+    const b = fi * 4;
+    uv.setXY(b+0, u0/64, 1-v0/64); uv.setXY(b+1, u1/64, 1-v0/64);
+    uv.setXY(b+2, u0/64, 1-v1/64); uv.setXY(b+3, u1/64, 1-v1/64);
+  }};
+  // Three.js BoxGeometry face order: east(+X), west(-X), up(+Y), down(-Y), south(+Z), north(-Z)
+  setFace(0, ox+0,  oy+4, ox+4,  oy+16);
+  setFace(1, ox+8,  oy+4, ox+12, oy+16);
+  setFace(2, ox+4,  oy+0, ox+8,  oy+4);
+  setFace(3, ox+8,  oy+0, ox+12, oy+4);
+  setFace(4, ox+12, oy+4, ox+16, oy+16);
+  setFace(5, ox+4,  oy+4, ox+8,  oy+16);
+  uv.needsUpdate = true;
+  const mesh = new THREE.Mesh(geo, fpvArmMat);
+  // Arm extends from fist (y=0, z=0) backward toward shoulder (+Z)
+  mesh.rotation.x = Math.PI / 2 - 0.18;
+  mesh.position.set(0, -0.09, 0.25);
+  return mesh;
+}}
+
+let showFpvArms = true;
+function toggleFpvArms() {{
+  showFpvArms = !showFpvArms;
+  document.getElementById('btnFpvArms').classList.toggle('active', showFpvArms);
+  fpvRightArmMesh.visible = showFpvArms;
+  fpvLeftArmMesh.visible = showFpvArms;
+}}
+
+function loadPlayerSkin(ignOverride) {{
+  const ign = (ignOverride || document.getElementById('skinInput').value || '').trim();
+  if (!ign) return;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {{
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 64, 64);
+    if (img.height === 32) {{ ctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16); }}
+    fpvSkinTex.image = c; fpvSkinTex.needsUpdate = true;
+    document.getElementById('stMove').textContent = 'SKIN: ' + ign;
+  }};
+  img.onerror = () => {{
+    // Fallback to Crafatar/mc-heads if minotar is blocked
+    if (!img.dataset.fb) {{ img.dataset.fb = '1'; img.src = 'https://mc-heads.net/skin/' + encodeURIComponent(ign); }}
+  }};
+  img.src = 'https://minotar.net/skin/' + encodeURIComponent(ign);
+}}
+
 const hand1P = new THREE.Group();
+const fpvRightArmMesh = makeSkinArmMesh(false);
+hand1P.add(fpvRightArmMesh);
+const offHand1P = new THREE.Group();
+const fpvLeftArmMesh = makeSkinArmMesh(true);
+offHand1P.add(fpvLeftArmMesh);
 camera.add(hand1P);
+camera.add(offHand1P);
 scene.add(camera);
+loadPlayerSkin('TewTus');
 
 const meshes1P = {{}}, meshes3P = {{}};
 for (const k of Object.keys(WEAPONS_JSON)) {{
@@ -288,7 +374,7 @@ for (const k of Object.keys(WEAPONS_JSON)) {{
   m1.rotation.y = Math.PI / 2;
   m1.scale.setScalar(meta.scale1p);
   m1.visible = (k === 'sword');
-  hand1P.add(m1);
+  if (k === 'bow') offHand1P.add(m1); else hand1P.add(m1);
   meshes1P[k] = m1;
 
   const m3 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
@@ -548,6 +634,7 @@ function setCam(m) {{
   document.getElementById('btn3p').classList.toggle('active', m === '3p');
   document.getElementById('crosshair').style.display = m === '1p' ? 'block' : 'none';
   hand1P.visible = (m === '1p');
+  offHand1P.visible = (m === '1p');
   playerGroup.visible = (m === '3p');
 }}
 
@@ -625,8 +712,12 @@ function animate(now) {{
   }}
 
   const bob = Math.sin(now * 0.0025) * 0.010;
-  let hx = 0.56, hy = -0.44 + bob, hz = -0.78;
-  let rx = (currentWeapon === 'bow') ? 0.0 : -0.22, ry = (currentWeapon === 'bow') ? 0.04 : 0.18, rz = (currentWeapon === 'bow') ? 0.0 : 0.10;
+  let hx = (currentWeapon === 'bow') ? 0.44 : 0.54, hy = -0.42 + bob, hz = -0.74;
+  let rx = (currentWeapon === 'bow') ? -0.10 : -0.22, ry = (currentWeapon === 'bow') ? -0.20 : 0.16, rz = (currentWeapon === 'bow') ? 0.08 : 0.08;
+  let lx = (currentWeapon === 'bow') ? -0.34 : ((currentWeapon === 'spear') ? -0.26 : -0.52);
+  let ly = (currentWeapon === 'bow') ? -0.34 + bob : -0.52 + bob * 0.8;
+  let lz = (currentWeapon === 'bow') ? -0.82 : ((currentWeapon === 'spear') ? -0.88 : -0.68);
+  let lrx = (currentWeapon === 'bow') ? 0.0 : -0.18, lry = (currentWeapon === 'bow') ? 0.06 : -0.22, lrz = -0.10;
   let armX = (currentWeapon === 'bow') ? 1.38 : ((currentWeapon === 'spear') ? 0.52 : 0.32), armY = -0.08, armZ = 0.05, armPushZ = 0.0;
 
   if (animTime >= 0) {{
@@ -677,6 +768,9 @@ function animate(now) {{
         const dir = isRev ? -1 : 1;
         hx -= 0.72 * u * dir; hy -= 0.24 * u; hz -= 0.22 * u;
         rx -= 1.05 * u; ry += 1.05 * u * dir; rz += 1.15 * u * dir;
+        if (isDg && isFin) {{ lx += 0.68 * u; ly -= 0.16 * u; lz -= 0.28 * u; lrx -= 0.95 * u; lry -= 0.95 * u; lrz -= 1.05 * u; }}
+        else if (isFin) {{ lx += 0.30 * u; ly += 0.10 * u; lz -= 0.18 * u; lrx -= 0.55 * u; }}
+        else {{ lx -= 0.12 * u; lz += 0.08 * u; }}
         armX = 0.32 + 1.15 * u; armY = -0.08 + 1.15 * u * dir;
       }} else {{ animTime = -1; hideAllVfx(); }}
 
@@ -719,8 +813,9 @@ function animate(now) {{
         rig.glints[1].visible = (isFlurry || isDouble) && (g2t >= 0 && g2t < 0.30);
         if (rig.glints[1].visible) rig.glints[1].scale.setScalar((isFlurry ? 1.45 : 1.0) * Math.sin((g2t / 0.30) * Math.PI));
 
-        // Rapid forward jabbing spear lunge!
+        // Rapid forward jabbing spear lunge (both hands drive forward)!
         hz -= (isFlurry ? 0.44 : 0.36) * activeThrust;
+        lz -= (isFlurry ? 0.28 : 0.22) * activeThrust;
         rx -= 0.45 * activeThrust;
         armPushZ = -(isFlurry ? 0.36 : 0.28) * activeThrust;
         armX = 0.52 + 0.16 * activeThrust;
@@ -744,7 +839,10 @@ function animate(now) {{
           rig.motes.rotation.z = cp * 4.5;
           rig.star.visible = (cp > 0.50);
           if (rig.star.visible) rig.star.scale.setScalar(1.40 * ((cp - 0.50) / 0.50));
-          hz += 0.14 * cp; armX = 1.42; armPushZ = 0.08 * cp;
+          // Right hand draws bowstring toward cheek while left hand steadies bow!
+          hx -= 0.34 * cp; hy += 0.12 * cp; hz += 0.26 * cp;
+          lx += 0.08 * cp; lz -= 0.08 * cp;
+          armX = 1.42; armPushZ = 0.08 * cp;
         }} else {{
           // Phase 2: Sonic Mach Boom + Twin Standing Mach Crescents + Boot Dust Ring + Razor Arrow Streak!
           const rt = animTime - chargeDur;
@@ -771,7 +869,8 @@ function animate(now) {{
           rig.motes.position.z = -0.55 - 1.6 * p;
           rig.motes.scale.setScalar(Math.max(0, 1 - p));
           const rec = Math.sin(Math.min(1, p * 1.8) * Math.PI);
-          hz += 0.18 * rec; rx += 0.18 * rec;
+          hx += 0.10 * rec; hz += 0.22 * rec;
+          lz += 0.14 * rec; lrx += 0.20 * rec;
           armX = 1.38 + 0.14 * rec; armPushZ = 0.10 * rec;
         }}
       }} else {{ animTime = -1; hideAllVfx(); }}
@@ -803,9 +902,10 @@ function animate(now) {{
           rig.star.scale.setScalar((isNova ? 1.4 : 0.75) * Math.sin(sp * Math.PI));
           rig.star.rotation.z = sp * 1.1;
         }}
-        // Arcane staff raise & cast pulse!
+        // Arcane staff raise & off-hand rune channel!
         const cast = Math.sin(p * Math.PI);
         hy += 0.18 * cast; hz -= 0.14 * cast; rx -= 0.45 * cast;
+        lx += 0.22 * cast; ly += 0.24 * cast; lz -= 0.22 * cast; lrx -= 0.48 * cast;
         armX = 0.32 + 1.25 * cast;
       }} else {{ animTime = -1; hideAllVfx(); }}
     }}
@@ -816,6 +916,8 @@ function animate(now) {{
   rightArmPivot.rotation.set(armX, armY, armZ);
   hand1P.position.set(hx, hy, hz);
   hand1P.rotation.set(rx, ry, rz);
+  offHand1P.position.set(lx, ly, lz);
+  offHand1P.rotation.set(lrx, lry, lrz);
 
   if (dummyFlash > 0) {{
     dummyFlash = Math.max(0, dummyFlash - dt);

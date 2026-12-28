@@ -7,9 +7,9 @@
 
 ### Previews (Verified in Blockbench — 0 Warnings)
 
-| 5 Static Weapons (`java_block`) | Upgraded Combat VFX (`bedrock` ModelEngine) |
-|---|---|
-| ![5 Weapons QA](previews/qa_grid_5_weapons.png) | ![Combat VFX QA](previews/qa_grid_4_new_vfx.png) |
+| 5 Static Weapons (`java_block`) | Upgraded Combat VFX (`bedrock` ModelEngine) | 5 FPV Player-Skin Rigs (`03_FPV_FirstPerson_ModelEngine/`) |
+|---|---|---|
+| ![5 Weapons QA](previews/qa_grid_5_weapons.png) | ![Combat VFX QA](previews/qa_grid_4_new_vfx.png) | ![5 FPV Rigs QA](previews/qa_grid_5_fpv.png) |
 
 ---
 

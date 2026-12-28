@@ -638,13 +638,13 @@ function animate(now) {{
       const rig = rigs[currentWeapon];
       const isFin = (activeHit === 2);
       const isRev = (activeHit === 1);
-      const dur = isDg ? (isFin ? 0.24 : 0.16) : (isFin ? 0.28 : 0.22);
+      const dur = isDg ? (isFin ? 0.46 : 0.30) : (isFin ? 0.56 : 0.40);
       const flipX = isRev ? 1.0 : -1.0;
-      const sc = isFin ? (isDg ? 1.22 : 1.32) : (isRev ? 1.05 : 1.0);
+      const sc = isFin ? (isDg ? 1.24 : 1.34) : (isRev ? 1.06 : 1.0);
       const tilt = isDg ? (isRev ? -38 : 36) : (isFin ? 14 : (isRev ? -28 : 30));
 
       const vt = animTime - 0.02;
-      const t1 = dur * 0.22, t2 = dur * 0.58, t3 = dur * 0.82;
+      const t1 = dur * 0.15, t2 = dur * 0.58, t3 = dur * 0.82;
       let af = (vt >= 0 && vt < t1) ? 0 : (vt >= t1 && vt < t2) ? 1 : (vt >= t2 && vt < t3) ? 2 : (vt >= t3 && vt < dur) ? 3 : -1;
       rig.f.forEach((m, i) => m.visible = (i === af));
       if (af >= 0) {{
@@ -670,9 +670,10 @@ function animate(now) {{
         rig.echo.visible = rig.star.visible = rig.sparks.visible = false;
       }}
 
-      const swDur = isDg ? 0.22 : (isFin ? 0.36 : 0.28);
+      const swDur = isDg ? 0.48 : (isFin ? 0.60 : 0.44);
       if (animTime < swDur) {{
-        const u = Math.sin((animTime / swDur) * Math.PI);
+        const handDur = isDg ? 0.22 : (isFin ? 0.36 : 0.28);
+        const u = animTime < handDur ? Math.sin((animTime / handDur) * Math.PI) : 0;
         const dir = isRev ? -1 : 1;
         hx -= 0.72 * u * dir; hy -= 0.24 * u; hz -= 0.22 * u;
         rx -= 1.05 * u; ry += 1.05 * u * dir; rz += 1.15 * u * dir;
@@ -683,12 +684,12 @@ function animate(now) {{
       const rig = rigs.spear;
       const isFlurry = (activeHit === 2);
       const isDouble = (activeHit === 1);
-      const dur = isFlurry ? 0.46 : (isDouble ? 0.28 : 0.22);
+      const dur = isFlurry ? 0.72 : (isDouble ? 0.50 : 0.40);
       if (animTime < dur) {{
         rig.piv.scale.setScalar(scaleMult);
         const schedule = isFlurry
-          ? [[0, 0.00, 0.20, 1.05], [1, 0.07, 0.20, 1.0], [2, 0.14, 0.22, 1.15], [3, 0.21, 0.24, 1.28]]
-          : (isDouble ? [[1, 0.00, 0.18, 1.0], [2, 0.08, 0.18, 1.08]] : [[0, 0.00, 0.20, 0.98]]);
+          ? [[0, 0.00, 0.34, 1.05], [1, 0.10, 0.34, 1.02], [2, 0.20, 0.36, 1.15], [3, 0.32, 0.38, 1.32]]
+          : (isDouble ? [[1, 0.00, 0.32, 1.02], [2, 0.14, 0.34, 1.08]] : [[0, 0.00, 0.38, 0.98]]);
         rig.lances.forEach(m => m.visible = false);
         let activeThrust = 0;
         for (const [idx, t0, ld, zs] of schedule) {{
@@ -697,26 +698,26 @@ function animate(now) {{
             const lp = lt / ld;
             const m = rig.lances[idx];
             m.visible = true;
-            const thick = lp < 0.25 ? (0.6 + 1.8 * lp) : Math.max(0.25, 1.05 - (lp - 0.25) * 1.1);
-            m.scale.set(thick, thick, zs * Math.min(1.12, lp * 4.0));
-            activeThrust = Math.max(activeThrust, Math.sin(lp * Math.PI));
+            const thick = lp < 0.18 ? (0.7 + 2.1 * lp) : Math.max(0.35, 1.08 - (lp - 0.18) * 0.85);
+            m.scale.set(thick, thick, zs * Math.min(1.12, lp * 5.2));
+            activeThrust = Math.max(activeThrust, Math.sin(Math.min(1, lp * 1.4) * Math.PI));
           }}
         }}
         // Sonic shock collars
         const c1t = animTime - 0.02;
-        rig.col1.visible = (c1t >= 0 && c1t < 0.20);
-        if (rig.col1.visible) rig.col1.scale.setScalar(0.35 + (isFlurry ? 0.95 : 0.70) * (c1t / 0.20));
-        const c2t = animTime - (isFlurry ? 0.18 : 0.10);
-        rig.col2.visible = (isFlurry || isDouble) && (c2t >= 0 && c2t < 0.24);
-        if (rig.col2.visible) rig.col2.scale.setScalar(0.35 + (isFlurry ? 1.10 : 0.75) * (c2t / 0.24));
+        rig.col1.visible = (c1t >= 0 && c1t < 0.34);
+        if (rig.col1.visible) rig.col1.scale.setScalar(0.35 + (isFlurry ? 0.95 : 0.72) * (c1t / 0.34));
+        const c2t = animTime - (isFlurry ? 0.26 : 0.16);
+        rig.col2.visible = (isFlurry || isDouble) && (c2t >= 0 && c2t < 0.40);
+        if (rig.col2.visible) rig.col2.scale.setScalar(0.35 + (isFlurry ? 1.12 : 0.78) * (c2t / 0.40));
 
         // Pierce glints
-        const g1t = animTime - 0.04;
-        rig.glints[0].visible = (g1t >= 0 && g1t < 0.15);
-        if (rig.glints[0].visible) rig.glints[0].scale.setScalar(0.9 * Math.sin((g1t / 0.15) * Math.PI));
-        const g2t = animTime - (isFlurry ? 0.24 : 0.12);
-        rig.glints[1].visible = (isFlurry || isDouble) && (g2t >= 0 && g2t < 0.19);
-        if (rig.glints[1].visible) rig.glints[1].scale.setScalar((isFlurry ? 1.4 : 0.95) * Math.sin((g2t / 0.19) * Math.PI));
+        const g1t = animTime - 0.05;
+        rig.glints[0].visible = (g1t >= 0 && g1t < 0.26);
+        if (rig.glints[0].visible) rig.glints[0].scale.setScalar(0.95 * Math.sin((g1t / 0.26) * Math.PI));
+        const g2t = animTime - (isFlurry ? 0.36 : 0.18);
+        rig.glints[1].visible = (isFlurry || isDouble) && (g2t >= 0 && g2t < 0.30);
+        if (rig.glints[1].visible) rig.glints[1].scale.setScalar((isFlurry ? 1.45 : 1.0) * Math.sin((g2t / 0.30) * Math.PI));
 
         // Rapid forward jabbing spear lunge!
         hz -= (isFlurry ? 0.44 : 0.36) * activeThrust;
@@ -729,8 +730,8 @@ function animate(now) {{
       const rig = rigs.bow;
       // Hit 0 = Fast Sonic Release (0.36s); Hit 1 = Full Charge Spiral (0.32s) -> Sonic Boom Release (0.38s)!
       const isCharged = (activeHit === 1);
-      const chargeDur = isCharged ? 0.32 : 0.0;
-      const relDur = 0.38;
+      const chargeDur = isCharged ? 0.44 : 0.0;
+      const relDur = 0.60;
       const total = chargeDur + relDur;
       if (animTime < total) {{
         rig.piv.scale.setScalar(scaleMult);
@@ -739,31 +740,31 @@ function animate(now) {{
           const cp = animTime / chargeDur;
           rig.motes.visible = true;
           rig.motes.position.z = -0.55;
-          rig.motes.scale.setScalar(1.6 - 1.35 * cp);
-          rig.motes.rotation.z = cp * 4.2;
-          rig.star.visible = (cp > 0.55);
-          if (rig.star.visible) rig.star.scale.setScalar(1.35 * ((cp - 0.55) / 0.45));
+          rig.motes.scale.setScalar(1.65 - 1.35 * cp);
+          rig.motes.rotation.z = cp * 4.5;
+          rig.star.visible = (cp > 0.50);
+          if (rig.star.visible) rig.star.scale.setScalar(1.40 * ((cp - 0.50) / 0.50));
           hz += 0.14 * cp; armX = 1.42; armPushZ = 0.08 * cp;
         }} else {{
           // Phase 2: Sonic Mach Boom + Twin Standing Mach Crescents + Boot Dust Ring + Razor Arrow Streak!
           const rt = animTime - chargeDur;
           const p = rt / relDur;
-          rig.star.visible = (rt < 0.11);
-          if (rig.star.visible) rig.star.scale.setScalar(1.45 * (1 - rt / 0.11));
+          rig.star.visible = (rt < 0.20);
+          if (rig.star.visible) rig.star.scale.setScalar(1.45 * (1 - rt / 0.20));
 
-          rig.m1.visible = (rt < 0.34);
-          if (rig.m1.visible) {{ rig.m1.scale.setScalar(0.30 + 1.15 * (rt / 0.34)); rig.m1.rotation.z = p * 0.7; }}
-          rig.m2.visible = (rt > 0.05 && rt < 0.36);
-          if (rig.m2.visible) rig.m2.scale.setScalar(0.35 + 1.05 * ((rt - 0.05) / 0.31));
+          rig.m1.visible = (rt < 0.54);
+          if (rig.m1.visible) {{ rig.m1.scale.setScalar(0.30 + 1.18 * (rt / 0.54)); rig.m1.rotation.z = p * 0.78; }}
+          rig.m2.visible = (rt > 0.08 && rt < 0.58);
+          if (rig.m2.visible) rig.m2.scale.setScalar(0.35 + 1.05 * ((rt - 0.08) / 0.50));
 
-          rig.dust.visible = (rt < 0.35);
-          if (rig.dust.visible) rig.dust.scale.setScalar(0.35 + 1.25 * (rt / 0.35));
+          rig.dust.visible = (rt < 0.56);
+          if (rig.dust.visible) rig.dust.scale.setScalar(0.35 + 1.25 * (rt / 0.56));
 
-          rig.arrow.visible = (rt < 0.30);
+          rig.arrow.visible = (rt < 0.46);
           if (rig.arrow.visible) {{
-            const ap = rt / 0.30;
-            rig.arrow.position.z = -0.25 - 2.4 * ap;
-            rig.arrow.scale.set(1 - 0.35 * ap, 1 - 0.35 * ap, 0.5 + 0.9 * Math.sin(ap * Math.PI));
+            const ap = rt / 0.46;
+            rig.arrow.position.z = -0.25 - 2.6 * ap;
+            rig.arrow.scale.set(1 - 0.30 * ap, 1 - 0.30 * ap, 0.5 + 0.9 * Math.sin(ap * Math.PI));
           }}
 
           rig.motes.visible = true;
@@ -778,7 +779,7 @@ function animate(now) {{
     }} else if (currentWeapon === 'staff') {{
       const rig = rigs.staff;
       const isNova = (activeHit === 2);
-      const dur = isNova ? 0.34 : 0.26;
+      const dur = isNova ? 0.64 : 0.48;
       const spinDir = (activeHit === 1) ? -1 : 1;
       const p = animTime / dur;
       if (p < 1.0) {{

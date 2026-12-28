@@ -342,7 +342,8 @@ def build_sword_vfx(out_dir, name="t1_sword_vfx", size=42.0, is_dagger=False):
     ])]
 
     def make_anim(aname, rx, rz, flip_x, dur, sc, is_fin, sel=False):
-        t1, t2, t3 = round(dur * 0.22, 3), round(dur * 0.58, 3), round(dur * 0.82, 3)
+        # Fast snap-in (15% of dur) -> juicy readable peak hold (15..60%) -> graceful trailing dissolve (60..100%)!
+        t1, t2, t3 = round(dur * 0.15, 3), round(dur * 0.58, 3), round(dur * 0.82, 3)
         # For Dagger Finisher: echo arc tilts OPPOSITE Z (-72 deg relative!) to form a crisp simultaneous Cross-X '✕'!
         echo_rot_z = -72 if is_dagger else 0
         anims = {
@@ -380,15 +381,15 @@ def build_sword_vfx(out_dir, name="t1_sword_vfx", size=42.0, is_dagger=False):
 
     if is_dagger:
         animations = [
-            make_anim("combo_1_snap",     6,  38, -1.0, 0.16, 1.00, False, True),
-            make_anim("combo_2_reverse",  6, -38,  1.0, 0.16, 1.00, False, False),
-            make_anim("combo_3_cross_x",  4,  36, -1.0, 0.24, 1.22, True,  False),
+            make_anim("combo_1_snap",     6,  38, -1.0, 0.30, 1.00, False, True),
+            make_anim("combo_2_reverse",  6, -38,  1.0, 0.30, 1.00, False, False),
+            make_anim("combo_3_cross_x",  4,  36, -1.0, 0.46, 1.24, True,  False),
         ]
     else:
         animations = [
-            make_anim("combo_1_slash",    6,  30, -1.0, 0.22, 1.00, False, True),
-            make_anim("combo_2_reverse",  6, -28,  1.0, 0.22, 1.05, False, False),
-            make_anim("combo_3_finisher", 4,  14, -1.0, 0.28, 1.32, True,  False),
+            make_anim("combo_1_slash",    6,  30, -1.0, 0.40, 1.00, False, True),
+            make_anim("combo_2_reverse",  6, -28,  1.0, 0.40, 1.06, False, False),
+            make_anim("combo_3_finisher", 4,  14, -1.0, 0.56, 1.34, True,  False),
         ]
     return save_vfx_bbmodel(out_dir, name, tex, elements, outliner, animations)
 
@@ -540,33 +541,36 @@ def build_spear_vfx(out_dir):
     def lance_kfs(t0, dur, z_push=1.0, active=True):
         if not active:
             return [kf(0, 0, 0, 0, "scale")]
-        t_pk = round(t0 + dur * 0.25, 3)
-        t_fd = round(t0 + dur * 0.78, 3)
+        # Fast snap-in (18%) -> juicy readable hold (76%) -> clean fade-out (100%)
+        t_pk = round(t0 + dur * 0.18, 3)
+        t_fd = round(t0 + dur * 0.76, 3)
         t_end = round(t0 + dur, 3)
         return [
             kf(0.0,  0, 0, 0, "scale"),
-            kf(t0,   0.7, 0.7, 0.15, "scale", "linear"),
-            kf(t_pk, 1.05, 1.05, z_push, "scale", "linear"),
-            kf(t_fd, 0.45, 0.45, z_push * 1.12, "scale", "linear"),
+            kf(t0,   0.75, 0.75, 0.18, "scale", "linear"),
+            kf(t_pk, 1.08, 1.08, z_push, "scale", "linear"),
+            kf(t_fd, 0.65, 0.65, z_push * 1.12, "scale", "linear"),
             kf(t_end, 0, 0, 0, "scale"),
         ]
 
     def collar_kfs(t0, dur, max_s=1.2, active=True):
         if not active:
             return [kf(0, 0, 0, 0, "scale")]
-        t_pk = round(t0 + dur * 0.30, 3)
+        t_pk = round(t0 + dur * 0.24, 3)
+        t_fd = round(t0 + dur * 0.80, 3)
         t_end = round(t0 + dur, 3)
         return [
             kf(0.0,  0, 0, 0, "scale"),
             kf(t0,   0.35, 0.35, 1, "scale", "linear"),
             kf(t_pk, max_s, max_s, 1, "scale", "linear"),
+            kf(t_fd, max_s * 1.12, max_s * 1.12, 1, "scale", "linear"),
             kf(t_end, 0, 0, 0, "scale"),
         ]
 
     def glint_kfs(t0, dur, s=1.0, active=True):
         if not active:
             return [kf(0, 0, 0, 0, "scale")]
-        t_pk = round(t0 + dur * 0.35, 3)
+        t_pk = round(t0 + dur * 0.28, 3)
         t_end = round(t0 + dur, 3)
         return [
             kf(0.0,  0, 0, 0, "scale"),
@@ -576,52 +580,52 @@ def build_spear_vfx(out_dir):
         ]
 
     animations = [
-        # 1. Single crisp beveled thrust + sonic collar
+        # 1. Single crisp beveled thrust + sonic collar (0.40s readable hang-time)
         {
             "uuid": uid(), "name": "combo_1_jab", "loop": "once", "override": False,
-            "length": 0.24, "snapping": 24, "selected": False,
+            "length": 0.42, "snapping": 24, "selected": False,
             "animators": {
-                u_bl1: anim_animator("lance_1", lance_kfs(0.00, 0.20, 0.95, True)),
+                u_bl1: anim_animator("lance_1", lance_kfs(0.00, 0.38, 0.98, True)),
                 u_bl2: anim_animator("lance_2", lance_kfs(0, 0.1, 1, False)),
                 u_bl3: anim_animator("lance_3", lance_kfs(0, 0.1, 1, False)),
                 u_bl4: anim_animator("lance_4", lance_kfs(0, 0.1, 1, False)),
-                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.02, 0.18, 0.95, True)),
+                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.02, 0.34, 1.00, True)),
                 u_bc2: anim_animator("sonic_collar_2", collar_kfs(0, 0.1, 1, False)),
-                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.04, 0.14, 0.75, True)),
+                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.05, 0.24, 0.85, True)),
                 u_bg2: anim_animator("pierce_glint_2", glint_kfs(0, 0.1, 1, False)),
-                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.03, 0.18, 0.7, True)),
+                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.04, 0.32, 0.80, True)),
             },
         },
-        # 2. Asymmetric Staggered Double-Jab (High-Left + Low-Right)
+        # 2. Asymmetric Staggered Double-Jab (0.50s — High-Left + Low-Right)
         {
             "uuid": uid(), "name": "combo_2_double", "loop": "once", "override": False,
-            "length": 0.30, "snapping": 24, "selected": False,
+            "length": 0.52, "snapping": 24, "selected": False,
             "animators": {
                 u_bl1: anim_animator("lance_1", lance_kfs(0, 0.1, 1, False)),
-                u_bl2: anim_animator("lance_2", lance_kfs(0.00, 0.18, 1.0, True)),
-                u_bl3: anim_animator("lance_3", lance_kfs(0.08, 0.18, 1.05, True)),
+                u_bl2: anim_animator("lance_2", lance_kfs(0.00, 0.32, 1.02, True)),
+                u_bl3: anim_animator("lance_3", lance_kfs(0.14, 0.34, 1.08, True)),
                 u_bl4: anim_animator("lance_4", lance_kfs(0, 0.1, 1, False)),
-                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.02, 0.16, 0.9, True)),
-                u_bc2: anim_animator("sonic_collar_2", collar_kfs(0.10, 0.16, 1.0, True)),
-                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.04, 0.12, 0.7, True)),
-                u_bg2: anim_animator("pierce_glint_2", glint_kfs(0.12, 0.14, 0.9, True)),
-                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.06, 0.22, 0.9, True)),
+                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.02, 0.28, 0.95, True)),
+                u_bc2: anim_animator("sonic_collar_2", collar_kfs(0.16, 0.30, 1.05, True)),
+                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.05, 0.22, 0.80, True)),
+                u_bg2: anim_animator("pierce_glint_2", glint_kfs(0.18, 0.24, 1.00, True)),
+                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.08, 0.38, 0.95, True)),
             },
         },
-        # 3. PLANAR THRUST FLURRY (Signature VfxSmith 4-Lance Staggered Barrage + Twin Sonic Collars + Starbursts!)
+        # 3. PLANAR THRUST FLURRY (0.72s — Signature 4-Lance Staggered Barrage + Twin Sonic Collars + Starbursts!)
         {
             "uuid": uid(), "name": "combo_3_flurry", "loop": "once", "override": False,
-            "length": 0.48, "snapping": 24, "selected": True,
+            "length": 0.74, "snapping": 24, "selected": True,
             "animators": {
-                u_bl1: anim_animator("lance_1", lance_kfs(0.00, 0.20, 1.05, True)),
-                u_bl2: anim_animator("lance_2", lance_kfs(0.07, 0.20, 1.00, True)),
-                u_bl3: anim_animator("lance_3", lance_kfs(0.14, 0.22, 1.15, True)),
-                u_bl4: anim_animator("lance_4", lance_kfs(0.21, 0.24, 1.30, True)),
-                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.03, 0.22, 1.15, True)),
-                u_bc2: anim_animator("sonic_collar_2", collar_kfs(0.18, 0.26, 1.35, True)),
-                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.05, 0.16, 0.90, True)),
-                u_bg2: anim_animator("pierce_glint_2", glint_kfs(0.24, 0.20, 1.40, True)),
-                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.08, 0.36, 1.25, True)),
+                u_bl1: anim_animator("lance_1", lance_kfs(0.00, 0.34, 1.05, True)),
+                u_bl2: anim_animator("lance_2", lance_kfs(0.10, 0.34, 1.02, True)),
+                u_bl3: anim_animator("lance_3", lance_kfs(0.20, 0.36, 1.15, True)),
+                u_bl4: anim_animator("lance_4", lance_kfs(0.32, 0.38, 1.32, True)),
+                u_bc1: anim_animator("sonic_collar_1", collar_kfs(0.03, 0.36, 1.18, True)),
+                u_bc2: anim_animator("sonic_collar_2", collar_kfs(0.26, 0.42, 1.38, True)),
+                u_bg1: anim_animator("pierce_glint_1", glint_kfs(0.06, 0.28, 0.95, True)),
+                u_bg2: anim_animator("pierce_glint_2", glint_kfs(0.36, 0.32, 1.45, True)),
+                u_bsp: anim_animator("pierce_sparks", glint_kfs(0.10, 0.56, 1.30, True)),
             },
         },
     ]
@@ -669,10 +673,10 @@ def build_bow_vfx(out_dir):
     ])]
 
     animations = [
-        # 1. BOW_CHARGE (0.45s — Spiraling wind motes gather into a sharp full-charge star glint!)
+        # 1. BOW_CHARGE (0.56s — Spiraling wind motes gather into a sharp full-charge star glint!)
         {
             "uuid": uid(), "name": "bow_charge", "loop": "once", "override": False,
-            "length": 0.46, "snapping": 24, "selected": False,
+            "length": 0.58, "snapping": 24, "selected": False,
             "animators": {
                 u_bm1: anim_animator("mach_crescent_1", [kf(0, 0, 0, 0, "scale")]),
                 u_bm2: anim_animator("mach_crescent_2", [kf(0, 0, 0, 0, "scale")]),
@@ -680,65 +684,65 @@ def build_bow_vfx(out_dir):
                 u_barrow: anim_animator("sonic_arrow", [kf(0, 0, 0, 0, "scale")]),
                 u_bstar: anim_animator("charge_star", [
                     kf(0.00, 0.0, 0.0, 0.0, "scale", "linear"),
-                    kf(0.28, 0.35, 0.35, 0.35, "scale", "linear"),
-                    kf(0.36, 1.35, 1.35, 1.35, "scale", "linear"),
-                    kf(0.45, 0.0, 0.0, 0.0, "scale", "step"),
+                    kf(0.34, 0.45, 0.45, 0.45, "scale", "linear"),
+                    kf(0.46, 1.40, 1.40, 1.40, "scale", "linear"),
+                    kf(0.56, 0.0, 0.0, 0.0, "scale", "step"),
                     kf(0.00, 0, 0, 0, "rotation", "linear"),
-                    kf(0.45, 0, 0, 90, "rotation", "linear"),
+                    kf(0.56, 0, 0, 100, "rotation", "linear"),
                 ]),
                 u_bmotes: anim_animator("gale_motes", [
-                    kf(0.00, 1.6, 1.6, 1.6, "scale", "linear"),
-                    kf(0.34, 0.25, 0.25, 0.25, "scale", "linear"),
-                    kf(0.45, 0, 0, 0, "scale", "step"),
+                    kf(0.00, 1.65, 1.65, 1.65, "scale", "linear"),
+                    kf(0.42, 0.30, 0.30, 0.30, "scale", "linear"),
+                    kf(0.56, 0, 0, 0, "scale", "step"),
                     kf(0.00, 0, 0, 0, "rotation", "linear"),
-                    kf(0.45, 0, 0, 240, "rotation", "linear"),
+                    kf(0.56, 0, 0, 260, "rotation", "linear"),
                 ]),
             },
         },
-        # 2. BOW_SONIC_RELEASE (0.38s — Full-Charge Star Flash + Twin Mach Crescents + Boot Dust + Razor Slipstream!)
+        # 2. BOW_SONIC_RELEASE (0.60s — Full-Charge Star Flash + Twin Mach Crescents + Boot Dust + Razor Slipstream!)
         {
             "uuid": uid(), "name": "bow_sonic_release", "loop": "once", "override": False,
-            "length": 0.40, "snapping": 24, "selected": True,
+            "length": 0.62, "snapping": 24, "selected": True,
             "animators": {
                 u_bstar: anim_animator("charge_star", [
                     kf(0.00, 1.45, 1.45, 1.45, "scale", "linear"),
-                    kf(0.08, 0.65, 0.65, 0.65, "scale", "linear"),
-                    kf(0.12, 0.0,  0.0,  0.0,  "scale", "step"),
+                    kf(0.14, 0.75, 0.75, 0.75, "scale", "linear"),
+                    kf(0.22, 0.0,  0.0,  0.0,  "scale", "step"),
                 ]),
                 u_bm1: anim_animator("mach_crescent_1", [
                     kf(0.00, 0.30, 0.30, 1.0, "scale", "linear"),
-                    kf(0.08, 1.05, 1.05, 1.0, "scale", "linear"),
-                    kf(0.28, 1.40, 1.40, 1.0, "scale", "linear"),
-                    kf(0.36, 0.0,  0.0,  0.0, "scale", "step"),
+                    kf(0.12, 1.10, 1.10, 1.0, "scale", "linear"),
+                    kf(0.44, 1.45, 1.45, 1.0, "scale", "linear"),
+                    kf(0.56, 0.0,  0.0,  0.0, "scale", "step"),
                     kf(0.00, 0, 0, 0, "rotation", "linear"),
-                    kf(0.36, 0, 0, 40, "rotation", "linear"),
+                    kf(0.56, 0, 0, 45, "rotation", "linear"),
                 ]),
                 u_bm2: anim_animator("mach_crescent_2", [
                     kf(0.00, 0.0,  0.0,  0.0, "scale", "step"),
-                    kf(0.05, 0.35, 0.35, 1.0, "scale", "linear"),
-                    kf(0.14, 1.00, 1.00, 1.0, "scale", "linear"),
-                    kf(0.32, 1.35, 1.35, 1.0, "scale", "linear"),
-                    kf(0.38, 0.0,  0.0,  0.0, "scale", "step"),
+                    kf(0.08, 0.35, 0.35, 1.0, "scale", "linear"),
+                    kf(0.20, 1.05, 1.05, 1.0, "scale", "linear"),
+                    kf(0.48, 1.38, 1.38, 1.0, "scale", "linear"),
+                    kf(0.60, 0.0,  0.0,  0.0, "scale", "step"),
                 ]),
                 u_bdust: anim_animator("boot_dust_ring", [
                     kf(0.00, 0.35, 1.0, 0.35, "scale", "linear"),
-                    kf(0.14, 1.15, 1.0, 1.15, "scale", "linear"),
-                    kf(0.32, 1.55, 1.0, 1.55, "scale", "linear"),
-                    kf(0.38, 0.0,  0.0, 0.0,  "scale", "step"),
+                    kf(0.20, 1.20, 1.0, 1.20, "scale", "linear"),
+                    kf(0.48, 1.58, 1.0, 1.58, "scale", "linear"),
+                    kf(0.58, 0.0,  0.0, 0.0,  "scale", "step"),
                 ]),
                 u_barrow: anim_animator("sonic_arrow", [
                     kf(0.00, 0, 0,  0,  "position", "linear"),
-                    kf(0.28, 0, 0, -44, "position", "linear"),
-                    kf(0.00, 0.7, 0.7, 0.35, "scale", "linear"),
-                    kf(0.06, 1.1, 1.1, 1.30, "scale", "linear"),
-                    kf(0.26, 0.6, 0.6, 1.10, "scale", "linear"),
-                    kf(0.32, 0.0, 0.0, 0.0,  "scale", "step"),
+                    kf(0.44, 0, 0, -48, "position", "linear"),
+                    kf(0.00, 0.75, 0.75, 0.35, "scale", "linear"),
+                    kf(0.08, 1.15, 1.15, 1.35, "scale", "linear"),
+                    kf(0.38, 0.70, 0.70, 1.15, "scale", "linear"),
+                    kf(0.48, 0.0, 0.0, 0.0,  "scale", "step"),
                 ]),
                 u_bmotes: anim_animator("gale_motes", [
                     kf(0.00, 0, 0,   0, "position", "linear"),
-                    kf(0.36, 0, 0, -24, "position", "linear"),
+                    kf(0.54, 0, 0, -28, "position", "linear"),
                     kf(0.00, 1.0, 1.0, 1.0, "scale", "linear"),
-                    kf(0.36, 0.0, 0.0, 0.0, "scale", "linear"),
+                    kf(0.54, 0.0, 0.0, 0.0, "scale", "linear"),
                 ]),
             },
         },
@@ -819,9 +823,9 @@ def build_staff_vfx(out_dir):
         }
 
     animations = [
-        make_cast("cast_1_rune", 0.26,  1, False, True),
-        make_cast("cast_2_rune", 0.26, -1, False, False),
-        make_cast("cast_3_nova", 0.34,  1, True,  False),
+        make_cast("cast_1_rune", 0.48,  1, False, True),
+        make_cast("cast_2_rune", 0.48, -1, False, False),
+        make_cast("cast_3_nova", 0.64,  1, True,  False),
     ]
     return save_vfx_bbmodel(out_dir, "t1_staff_vfx", tex, elements, outliner, animations, vis_box=(3.0, 2.5, 3.5))
 
@@ -858,7 +862,7 @@ VFX_T1_Sword_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_sword_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 15
     - remove @self ~onSpawn
 
 VFX_T1_Spear_Dummy:
@@ -867,7 +871,7 @@ VFX_T1_Spear_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_spear_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 18
     - remove @self ~onSpawn
 
 VFX_T1_Bow_Dummy:
@@ -876,7 +880,7 @@ VFX_T1_Bow_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_bow_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 16
     - remove @self ~onSpawn
 
 VFX_T1_Staff_Dummy:
@@ -885,7 +889,7 @@ VFX_T1_Staff_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_staff_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 9
+    - delay 16
     - remove @self ~onSpawn
 
 VFX_T1_Dagger_Dummy:
@@ -894,7 +898,7 @@ VFX_T1_Dagger_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_dagger_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 7
+    - delay 13
     - remove @self ~onSpawn
 
 # --- SKILLS (plugins/MythicMobs/Skills/t1_starter_weapons_vfx.yml) ---

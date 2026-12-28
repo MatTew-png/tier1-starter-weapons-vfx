@@ -436,9 +436,9 @@ def make_sword(tex):
         "thirdperson_lefthand":  {"rotation": [0, 90, 0],  "translation": [0.0, 3.2, 1.2], "scale": [0.85, 0.85, 0.85]},
         "firstperson_righthand": {"rotation": [0, -85, 18], "translation": [1.6, 2.4, 0.8], "scale": [0.68, 0.68, 0.68]},
         "firstperson_lefthand":  {"rotation": [0, 85, -18], "translation": [1.6, 2.4, 0.8], "scale": [0.68, 0.68, 0.68]},
-        "gui":    {"rotation": [0, 0, -45], "translation": [-2.2, -2.2, 0], "scale": [0.62, 0.62, 0.62]},
-        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],     "scale": [0.50, 0.50, 0.50]},
-        "fixed":  {"rotation": [0, 180, -45], "translation": [0, -1.6, 0],  "scale": [0.68, 0.68, 0.68]},
+        "gui":    {"rotation": [0, 0, -45], "translation": [-1.90, -1.90, 0], "scale": [0.90, 0.90, 0.90]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],       "scale": [0.55, 0.55, 0.55]},
+        "fixed":  {"rotation": [0, 180, -45], "translation": [1.90, -1.90, 0], "scale": [0.90, 0.90, 0.90]},
     }
     b = JavaWeaponBuilder("starter_wooden_sword", tex, disp)
     b.add_cube("pommel_block", [7.0, 0.0, 7.15], [9.0, 1.5, 8.85], {
@@ -484,9 +484,9 @@ def make_spear(tex):
         "thirdperson_lefthand":  {"rotation": [12, 90, 0],  "translation": [0.0, 2.0, 1.5], "scale": [0.92, 0.92, 0.92]},
         "firstperson_righthand": {"rotation": [10, -85, 22], "translation": [2.0, 1.0, 0.8], "scale": [0.70, 0.70, 0.70]},
         "firstperson_lefthand":  {"rotation": [10, 85, -22], "translation": [2.0, 1.0, 0.8], "scale": [0.70, 0.70, 0.70]},
-        "gui":    {"rotation": [0, 0, -45], "translation": [-0.5, -0.5, 0], "scale": [0.40, 0.40, 0.40]},
-        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],     "scale": [0.42, 0.42, 0.42]},
-        "fixed":  {"rotation": [0, 180, -45], "translation": [0, 0, 0],     "scale": [0.45, 0.45, 0.45]},
+        "gui":    {"rotation": [0, 0, -45], "translation": [-0.32, -0.32, 0], "scale": [0.55, 0.55, 0.55]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],       "scale": [0.46, 0.46, 0.46]},
+        "fixed":  {"rotation": [0, 180, -45], "translation": [0.32, -0.32, 0], "scale": [0.55, 0.55, 0.55]},
     }
     b = JavaWeaponBuilder("starter_wooden_spear", tex, disp)
     # 1. Walnut Butt Cap (Y=-10..-8.5)
@@ -536,9 +536,9 @@ def make_bow(tex):
         "thirdperson_lefthand":  {"rotation": [-80, -280, 40], "translation": [-1.0, -2.0, 2.5], "scale": [0.90, 0.90, 0.90]},
         "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
         "firstperson_lefthand":  {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-        "gui":    {"rotation": [0, 0, -20], "translation": [0.2, 0.0, 0], "scale": [0.62, 0.62, 0.62]},
-        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],   "scale": [0.50, 0.50, 0.50]},
-        "fixed":  {"rotation": [0, 180, 0], "translation": [0, 0, 0],     "scale": [0.68, 0.68, 0.68]},
+        "gui":    {"rotation": [0, 0, -35], "translation": [1.76, -1.28, 0], "scale": [0.75, 0.75, 0.75]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],      "scale": [0.55, 0.55, 0.55]},
+        "fixed":  {"rotation": [0, 180, -35], "translation": [-1.76, -1.28, 0], "scale": [0.75, 0.75, 0.75]},
     }
     b = JavaWeaponBuilder("starter_wooden_bow", tex, disp)
     limb_uv = {
@@ -584,9 +584,9 @@ def make_staff(tex):
         "thirdperson_lefthand":  {"rotation": [0, 90, 0],  "translation": [0.0, 2.5, 1.4], "scale": [0.88, 0.88, 0.88]},
         "firstperson_righthand": {"rotation": [0, -85, 16], "translation": [1.8, 1.8, 0.8], "scale": [0.68, 0.68, 0.68]},
         "firstperson_lefthand":  {"rotation": [0, 85, -16], "translation": [1.8, 1.8, 0.8], "scale": [0.68, 0.68, 0.68]},
-        "gui":    {"rotation": [0, 0, -45], "translation": [-0.8, -1.0, 0], "scale": [0.46, 0.46, 0.46]},
-        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],     "scale": [0.45, 0.45, 0.45]},
-        "fixed":  {"rotation": [0, 180, -45], "translation": [0, -0.5, 0],  "scale": [0.52, 0.52, 0.52]},
+        "gui":    {"rotation": [0, 0, -45], "translation": [-1.22, -1.02, 0], "scale": [0.57, 0.57, 0.57]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],       "scale": [0.48, 0.48, 0.48]},
+        "fixed":  {"rotation": [0, 180, -45], "translation": [1.22, -1.02, 0], "scale": [0.57, 0.57, 0.57]},
     }
     b = JavaWeaponBuilder("starter_wooden_staff", tex, disp)
     crook_uv = {
@@ -634,9 +634,9 @@ def make_dagger(tex):
         "thirdperson_lefthand":  {"rotation": [0, 90, 0],  "translation": [0.0, 2.8, 1.0], "scale": [0.78, 0.78, 0.78]},
         "firstperson_righthand": {"rotation": [0, -85, 20], "translation": [1.4, 2.8, 0.6], "scale": [0.65, 0.65, 0.65]},
         "firstperson_lefthand":  {"rotation": [0, 85, -20], "translation": [1.4, 2.8, 0.6], "scale": [0.65, 0.65, 0.65]},
-        "gui":    {"rotation": [0, 0, -45], "translation": [-0.8, -0.8, 0], "scale": [0.92, 0.92, 0.92]},
-        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],     "scale": [0.55, 0.55, 0.55]},
-        "fixed":  {"rotation": [0, 180, -45], "translation": [0, -0.5, 0],  "scale": [0.92, 0.92, 0.92]},
+        "gui":    {"rotation": [0, 0, -45], "translation": [-0.50, -0.50, 0], "scale": [1.35, 1.35, 1.35]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],       "scale": [0.62, 0.62, 0.62]},
+        "fixed":  {"rotation": [0, 180, -45], "translation": [0.50, -0.50, 0], "scale": [1.35, 1.35, 1.35]},
     }
     b = JavaWeaponBuilder("starter_wooden_dagger", tex, disp)
     # 1. Compact Walnut Pommel (Y=2.0..3.2)

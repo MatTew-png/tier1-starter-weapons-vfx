@@ -13,7 +13,7 @@ VFX_T1_Sword_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_sword_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 15
     - remove @self ~onSpawn
 
 VFX_T1_Spear_Dummy:
@@ -22,7 +22,7 @@ VFX_T1_Spear_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_spear_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 18
     - remove @self ~onSpawn
 
 VFX_T1_Bow_Dummy:
@@ -31,7 +31,7 @@ VFX_T1_Bow_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_bow_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 8
+    - delay 16
     - remove @self ~onSpawn
 
 VFX_T1_Staff_Dummy:
@@ -40,7 +40,7 @@ VFX_T1_Staff_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_staff_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 9
+    - delay 16
     - remove @self ~onSpawn
 
 VFX_T1_Dagger_Dummy:
@@ -49,7 +49,7 @@ VFX_T1_Dagger_Dummy:
   Modules: { ThreatTable: false }
   Skills:
     - model{mid=t1_dagger_vfx;n=false;i=true;sync=true} @self ~onSpawn
-    - delay 7
+    - delay 13
     - remove @self ~onSpawn
 
 # --- SKILLS (plugins/MythicMobs/Skills/t1_starter_weapons_vfx.yml) ---

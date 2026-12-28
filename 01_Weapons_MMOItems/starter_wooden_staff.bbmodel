@@ -96,7 +96,7 @@
         }
       },
       "type": "cube",
-      "uuid": "69ef7ee2-b9d2-4713-9d5c-160b3649dc9d",
+      "uuid": "d49276cc-aa22-4566-a549-99f0dee4149f",
       "shade": true
     },
     {
@@ -178,7 +178,7 @@
         }
       },
       "type": "cube",
-      "uuid": "d5c88103-75ac-468a-807e-fbe740049cc3",
+      "uuid": "abef869e-b6b7-4d3b-9412-63de3e140d37",
       "shade": true
     },
     {
@@ -260,7 +260,7 @@
         }
       },
       "type": "cube",
-      "uuid": "dd1cb461-cb74-4a96-b45e-78c032ca3928",
+      "uuid": "1418fa6b-1cb1-4e39-864b-75f749bc78fc",
       "shade": true
     },
     {
@@ -342,7 +342,7 @@
         }
       },
       "type": "cube",
-      "uuid": "ddbde7de-457b-4ab5-80a0-9be9caa5e3a2",
+      "uuid": "70cb51a9-26bc-4721-97aa-00681c7944bb",
       "shade": true
     },
     {
@@ -424,7 +424,7 @@
         }
       },
       "type": "cube",
-      "uuid": "03b81994-8fb8-461a-8517-85a71df58567",
+      "uuid": "53a398f3-1980-4c89-bf7f-43b3ba3bc99c",
       "shade": true
     },
     {
@@ -506,7 +506,7 @@
         }
       },
       "type": "cube",
-      "uuid": "1a927583-49bf-41c3-a2f8-c2705fdebbe2",
+      "uuid": "2d85b931-1a4a-4900-9d70-a5f6a16b42fd",
       "shade": true
     },
     {
@@ -588,7 +588,7 @@
         }
       },
       "type": "cube",
-      "uuid": "26f933da-1e7b-4811-9b21-71a9bcc2ff3f",
+      "uuid": "eafa89fb-01c2-4bb7-9dbf-ef0fd86fab56",
       "shade": true
     },
     {
@@ -670,7 +670,7 @@
         }
       },
       "type": "cube",
-      "uuid": "a529ff0d-ba7e-454b-ba01-05330dbe38ad",
+      "uuid": "1ada9fea-daa8-431d-a93f-a6edbbdda82e",
       "shade": true
     },
     {
@@ -752,7 +752,7 @@
         }
       },
       "type": "cube",
-      "uuid": "bf932471-f735-483f-99c4-3d1744775986",
+      "uuid": "d364e603-bc77-404a-afac-7ef98bb239ce",
       "shade": true
     },
     {
@@ -834,7 +834,7 @@
         }
       },
       "type": "cube",
-      "uuid": "0d9a08be-d099-403f-9dae-1c4d5336775c",
+      "uuid": "19b44836-c482-4135-8658-6ea237681afb",
       "shade": false,
       "rotation": [
         0,
@@ -852,23 +852,23 @@
         8
       ],
       "color": 0,
-      "uuid": "025169c6-d08c-4fa4-9ecb-d81d7135f164",
+      "uuid": "51a2e166-d929-4941-b081-7c7dc921ea4f",
       "export": true,
       "isOpen": true,
       "locked": false,
       "visibility": true,
       "autouv": 0,
       "children": [
-        "69ef7ee2-b9d2-4713-9d5c-160b3649dc9d",
-        "d5c88103-75ac-468a-807e-fbe740049cc3",
-        "dd1cb461-cb74-4a96-b45e-78c032ca3928",
-        "ddbde7de-457b-4ab5-80a0-9be9caa5e3a2",
-        "03b81994-8fb8-461a-8517-85a71df58567",
-        "1a927583-49bf-41c3-a2f8-c2705fdebbe2",
-        "26f933da-1e7b-4811-9b21-71a9bcc2ff3f",
-        "a529ff0d-ba7e-454b-ba01-05330dbe38ad",
-        "bf932471-f735-483f-99c4-3d1744775986",
-        "0d9a08be-d099-403f-9dae-1c4d5336775c"
+        "d49276cc-aa22-4566-a549-99f0dee4149f",
+        "abef869e-b6b7-4d3b-9412-63de3e140d37",
+        "1418fa6b-1cb1-4e39-864b-75f749bc78fc",
+        "70cb51a9-26bc-4721-97aa-00681c7944bb",
+        "53a398f3-1980-4c89-bf7f-43b3ba3bc99c",
+        "2d85b931-1a4a-4900-9d70-a5f6a16b42fd",
+        "eafa89fb-01c2-4bb7-9dbf-ef0fd86fab56",
+        "1ada9fea-daa8-431d-a93f-a6edbbdda82e",
+        "d364e603-bc77-404a-afac-7ef98bb239ce",
+        "19b44836-c482-4135-8658-6ea237681afb"
       ]
     }
   ],
@@ -890,7 +890,7 @@
       "visible": true,
       "internal": true,
       "saved": true,
-      "uuid": "2cba5f59-85da-4437-966a-b05fddc200dc",
+      "uuid": "f6e19d21-1248-49bc-a274-0cd8014c20ca",
       "relative_path": "tier1_woodland_weapons.png",
       "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE5UlEQVR4nO2ZX2gURxjAv12mPtgS8lQTX6o1CQmYa4xFYoxYWwj4ILQG81IoCaQivmjeqlG0D0EfClqIRq7BhpaARppWTtFImlZSk2A0J3eGK5ekMRHMaUFCSIPgw5VvLnPMjrt7s5e9vb29/OBuZ2Z3uJtv5vu7ykK4Kx6LPoapcBRCf8+Dr7wY6hoaobCyRQEAYPfLGzqSfeDgnzMa5+cPP57SPFdbVZJy/Pc/huDByAgd37FzJ3y2dze9z+6dam2mz6YDsToBF8MoKqsyvGcG/mkEFyIznkmI1Ql4UpCSyjLT+0aw3cSd1IPttFOoViegmqzmGbPFI3jPSSEQvhOZXaA2wIwTV8MKQBgA7oKezouI44FevxLo9dP2KR2ddxoV8hyVNVCnKz4oBDfCq4Td6qFCnkNkrTfjfNMujb/WY2ruX3q9OBhV+Dmt3fcVcT4/hm0+Hvi6uTnpGv+ZjNDrh6UVyTE7IJfav4cDB/dYmsQW+PTFIr229fwF7V/WwaYNBZpxnoGx6bfmD0Vimj5i5+JkIEfajkoHMGwhz14ta8YO76umV3HcCD0BMa7+dEXTF6O8ieAQehLbPAex4t+RWxMxyz/6Y39Yt81gJwGZCA456g4Ja6D/v9YfoVcrJ0KG0Pyiotc2G3NtKHxewggy0KiByyG8BzCKA0QPwRstI/hj7XoBlKwkNrJ2wMyI5RqE7TAvBKNMjyFr7T0ZCLXmgF7bGgrHbPYIrhZAZHYB8g2CO4w633f9ntSErrYD8UehGdruDASV8cC5+PjoA9pvae/TxP7MY2BOwI8Z5QSQTSPoS1EIYVTX7KBXJgS2eJGlj1ogFjircYcoDLGfbZdJ0pmEQsBPZyBonC/0H9WMpQqBc0YA4ys7zk4AO/ap8gUx3HWLNyFWAiCk4dCxRMN/AcDgBOQSBI2faP3NDOJMaJieAnYCch3F6gS0+qxdvf8b3fmL8dfxy8uJ+KEvOA6jdUeSz7E3RShk/i2U+Abp5pn6+OTT/6g9SScFd8wG6IGLP7y+il7TJRGOR2FgDDIKQUkzG5Co+QP4igvivPEK/tlN+9s+aVJkbUD9/URlZ64/BG6G6GWCvR1f0dig83oIBQBlW2sg+mRU2gbgsV/twmVzE9tUIGIhDE4VB/A6ny64Mbcd8DIqa/DFkA0fN0LszXvwxee1tM92H8Hdx88P/msZ/3Olm97N+G+oekftxcNeKHpnCX79bZj2UQUYaAPws923OaN/zDEV2NV8kup17A1a97fDVZFf/BdsjQGM0m1UASeEQGQe4lVAL/S1CluYWH0SF4xxQKZR8bjf6emBe4PGDpdXAadAYThmA3zlxVl/MyyqQqq6pF2oMj/Eq8BqcVuJjegNov/la/98IGQXGHeYnTqWE7iyILIa2r+7oREC388GhFlePhJs+vYsdXfbaHGjz9bd/3nkmZLNHTe0ARXccew+fRyCI090AyGvoVqtCHkNgl/oBnkhiAVMuw2gmyB64aZYwMyEF3ALKuYCG7d/Cu9vKYV8RJV5yKu7n8wFnj8ahJfTk2CEp73AlEN5t1tRMQ5I5QY9rQKw4gbNaoKeVgFYIdvpsKttQNTLKlAiUQ/ICxXIVwi+A1heZ14V9rQKgAReVgFCI8FwFF5O52dKrMo8tKYCW72rAmussQbkNf8DSaqnGYOkIg8AAAAASUVORK5CYII="
     }
@@ -971,14 +971,14 @@
         -45
       ],
       "translation": [
-        -0.8,
-        -1.0,
+        -1.22,
+        -1.02,
         0
       ],
       "scale": [
-        0.46,
-        0.46,
-        0.46
+        0.57,
+        0.57,
+        0.57
       ]
     },
     "ground": {
@@ -993,9 +993,9 @@
         0
       ],
       "scale": [
-        0.45,
-        0.45,
-        0.45
+        0.48,
+        0.48,
+        0.48
       ]
     },
     "fixed": {
@@ -1005,14 +1005,14 @@
         -45
       ],
       "translation": [
-        0,
-        -0.5,
+        1.22,
+        -1.02,
         0
       ],
       "scale": [
-        0.52,
-        0.52,
-        0.52
+        0.57,
+        0.57,
+        0.57
       ]
     }
   },

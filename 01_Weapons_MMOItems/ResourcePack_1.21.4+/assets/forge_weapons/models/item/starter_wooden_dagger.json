@@ -1,0 +1,493 @@
+{
+  "credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "forge_weapons:item/tier1_woodland_weapons",
+    "particle": "forge_weapons:item/tier1_woodland_weapons"
+  },
+  "elements": [
+    {
+      "name": "dagger_pommel",
+      "from": [
+        7.1,
+        2.0,
+        7.2
+      ],
+      "to": [
+        8.9,
+        3.2,
+        8.8
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            5.25,
+            5.0,
+            6.25,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.25,
+            5.0,
+            6.25,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            5.0,
+            7.25,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            5.0,
+            7.25,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            5.0,
+            8.5,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            5.0,
+            8.5,
+            5.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dagger_grip",
+      "from": [
+        7.4,
+        3.2,
+        7.4
+      ],
+      "to": [
+        8.6,
+        7.0,
+        8.6
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            5.0,
+            3.75,
+            7.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            5.0,
+            3.75,
+            7.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            5.0,
+            3.75,
+            7.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            5.0,
+            3.75,
+            7.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            5.0,
+            4.75,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            5.0,
+            4.75,
+            5.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dagger_guard",
+      "from": [
+        5.8,
+        7.0,
+        7.15
+      ],
+      "to": [
+        10.2,
+        8.2,
+        8.85
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            2.0,
+            5.25,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            2.0,
+            5.25,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            2.0,
+            8.0,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            2.0,
+            8.0,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            3.25,
+            5.25,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            3.25,
+            5.25,
+            4.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dagger_blade",
+      "from": [
+        6.75,
+        8.2,
+        7.6
+      ],
+      "to": [
+        9.25,
+        14.7,
+        8.4
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            6.5,
+            8.25,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            6.5,
+            8.25,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            6.5,
+            9.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            6.5,
+            9.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            6.5,
+            9.0,
+            7.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            9.5,
+            9.0,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "dagger_tip",
+      "from": [
+        7.116,
+        13.816,
+        7.62
+      ],
+      "to": [
+        8.884,
+        15.584,
+        8.38
+      ],
+      "shade": true,
+      "faces": {
+        "south": {
+          "uv": [
+            3.0,
+            0.0,
+            4.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            5.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.0,
+            6.5,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.0,
+          14.7,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.8,
+        1.0
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.8,
+        1.0
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -85,
+        20
+      ],
+      "translation": [
+        1.4,
+        2.8,
+        0.6
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        85,
+        -20
+      ],
+      "translation": [
+        1.4,
+        2.8,
+        0.6
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -0.8,
+        -0.8,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        3.0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        -45
+      ],
+      "translation": [
+        0,
+        -0.5,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    }
+  }
+}

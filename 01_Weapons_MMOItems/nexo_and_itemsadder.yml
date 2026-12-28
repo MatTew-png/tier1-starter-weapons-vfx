@@ -1,0 +1,21 @@
+# --- NEXO (plugins/Nexo/items/tier1_starter_weapons.yml) ---
+starter_wooden_sword:
+  itemname: "<white>Starter Wooden Sword"
+  material: WOODEN_SWORD
+  Pack: { model: "forge_weapons:item/starter_wooden_sword" }
+starter_wooden_spear:
+  itemname: "<white>Starter Wooden Spear"
+  material: WOODEN_SWORD
+  Pack: { model: "forge_weapons:item/starter_wooden_spear" }
+starter_wooden_bow:
+  itemname: "<white>Starter Hunting Bow"
+  material: BOW
+  Pack: { model: "forge_weapons:item/starter_wooden_bow" }
+starter_wooden_staff:
+  itemname: "<white>Apprentice Forest Staff"
+  material: STICK
+  Pack: { model: "forge_weapons:item/starter_wooden_staff" }
+starter_wooden_dagger:
+  itemname: "<white>Starter Wooden Dagger"
+  material: WOODEN_SWORD
+  Pack: { model: "forge_weapons:item/starter_wooden_dagger" }

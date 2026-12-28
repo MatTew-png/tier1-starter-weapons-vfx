@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Tier 1 Starter 5-Weapon Set — Interactive 3D Combat & VFX Tester</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body { margin: 0; overflow: hidden; background: #0d1510; font-family: 'Segoe UI', Tahoma, sans-serif; color: #e2e8f0; }
+  #canvas { width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; width: 332px;
+    background: rgba(14, 22, 28, 0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    padding: 14px 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  h1 { font-size: 15px; margin: 0 0 3px; color: #f8fafc; }
+  .sub { font-size: 11.5px; color: #94a3b8; margin: 0 0 10px; }
+  .weapon-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+  .row { display: flex; gap: 7px; margin-bottom: 9px; }
+  button {
+    padding: 7px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.16);
+    background: #1e293b; color: #f1f5f9; font-weight: 600; font-size: 11.5px; cursor: pointer;
+    transition: background 0.12s, transform 0.08s;
+  }
+  button:hover { background: #334155; }
+  button.active { background: #e2e8f0; color: #0f172a; border-color: #fff; }
+  button.primary { flex: 1; background: #2563eb; border-color: #60a5fa; color: #fff; font-size: 12.5px; padding: 8px; }
+  button.primary:hover { background: #3b82f6; }
+  .slider-row { margin-bottom: 7px; font-size: 11.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: #cbd5e1; margin-bottom: 2px; }
+  input[type=range] { width: 100%; accent-color: #7dd3fc; }
+  #status {
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(0,0,0,0.38); font-family: Consolas, monospace; font-size: 11.5px;
+    color: #93c5fd; display: flex; justify-content: space-between;
+  }
+  #crosshair {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    pointer-events: none; width: 16px; height: 16px; opacity: 0.72;
+  }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #fff; }
+  #crosshair::before { left: 7px; top: 0; width: 2px; height: 16px; }
+  #crosshair::after  { left: 0; top: 7px; width: 16px; height: 2px; }
+  #hint {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(14, 22, 28, 0.84); padding: 8px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14); font-size: 12.5px; color: #e2e8f0; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="crosshair"></div>
+<div id="hud">
+  <h1>Tier 1 Starter 5-Weapon Set</h1>
+  <p class="sub" id="wDesc">Sword: 3-Hit Wind Slash Combo (Finisher ✦)</p>
+
+  <div class="weapon-bar">
+    <button id="wb-sword"  class="active" onclick="selectWeapon('sword')">1 Sword</button>
+    <button id="wb-spear"  onclick="selectWeapon('spear')">2 Spear</button>
+    <button id="wb-bow"    onclick="selectWeapon('bow')">3 Bow</button>
+    <button id="wb-staff"  onclick="selectWeapon('staff')">4 Staff</button>
+    <button id="wb-dagger" onclick="selectWeapon('dagger')">5 Dagger</button>
+  </div>
+
+  <div class="row">
+    <button id="btn1p" class="active" style="flex:1" onclick="setCam('1p')">1st Person</button>
+    <button id="btn3p" style="flex:1" onclick="setCam('3p')">3rd Person</button>
+  </div>
+  <div class="row">
+    <button class="primary" onclick="triggerAttack()">คลิกตี / ยิง / ร่าย (LMB / Space)</button>
+  </div>
+
+  <div class="slider-row">
+    <label><span>ความเร็ว (Slow-Mo เช็ก VFX)</span><span id="lblSpeed">1.00x</span></label>
+    <input id="slSpeed" type="range" min="0.15" max="1.5" step="0.05" value="1.0" oninput="updateSliders()">
+  </div>
+  <div class="slider-row">
+    <label><span>ขนาด VFX (Scale)</span><span id="lblScale">1.00x</span></label>
+    <input id="slScale" type="range" min="0.6" max="1.6" step="0.05" value="1.0" oninput="updateSliders()">
+  </div>
+  <div class="slider-row">
+    <label><span>ความทึบ (Opacity)</span><span id="lblAlpha">100%</span></label>
+    <input id="slAlpha" type="range" min="0.3" max="1.0" step="0.05" value="1.0" oninput="updateSliders()">
+  </div>
+
+  <div id="status">
+    <span id="stMove">Ready (LMB)</span>
+    <span id="stCombo">Hit: -</span>
+  </div>
+  <a href="./Tier1_Starter_5Weapons_MMOItems_VFX_Pack.zip" download style="display:block;margin-top:8px;padding:7px 10px;border-radius:7px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;text-align:center;text-decoration:none;font-size:12px;font-weight:600;">⬇ Download Team Pack (.zip)</a>
+</div>
+<div id="hint">กด 1–5 สลับอาวุธ | คลิกซ้าย หรือ Spacebar เพื่อฟัน/แทง/ยิง/ร่าย | โหมด 3rd Person ลากเมาส์หมุนกล้องได้</div>
+
+<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+<script>
+const WEAPONS_JSON = {"sword": {"credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product", "texture_size": [64, 64], "textures": {"0": "forge_weapons:item/tier1_woodland_weapons", "particle": "forge_weapons:item/tier1_woodland_weapons"}, "elements": [{"name": "pommel_block", "from": [7.0, 0.0, 7.15], "to": [9.0, 1.5, 8.85], "shade": true, "faces": {"north": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "south": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "east": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "west": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "up": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}, "down": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}}}, {"name": "grip_shaft", "from": [7.35, 1.5, 7.35], "to": [8.65, 7.0, 8.65], "shade": true, "faces": {"north": {"uv": [3.0, 5.0, 3.75, 7.75], "texture": "#0"}, "south": {"uv": [3.0, 5.0, 3.75, 7.75], "texture": "#0"}, "east": {"uv": [3.0, 5.0, 3.75, 7.75], "texture": "#0"}, "west": {"uv": [3.0, 5.0, 3.75, 7.75], "texture": "#0"}, "up": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}, "down": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}}}, {"name": "guard_bar", "from": [5.25, 7.0, 7.05], "to": [10.75, 8.5, 8.95], "shade": true, "faces": {"north": {"uv": [3.0, 2.0, 5.75, 2.75], "texture": "#0"}, "south": {"uv": [3.0, 2.0, 5.75, 2.75], "texture": "#0"}, "east": {"uv": [7.0, 2.0, 8.0, 2.75], "texture": "#0"}, "west": {"uv": [7.0, 2.0, 8.0, 2.75], "texture": "#0"}, "up": {"uv": [3.0, 3.25, 5.75, 4.25], "texture": "#0"}, "down": {"uv": [3.0, 3.25, 5.75, 4.25], "texture": "#0"}}}, {"name": "guard_end_l", "from": [4.5, 6.85, 6.95], "to": [5.25, 8.65, 9.05], "shade": true, "faces": {"north": {"uv": [6.25, 2.0, 6.75, 3.0], "texture": "#0"}, "south": {"uv": [6.25, 2.0, 6.75, 3.0], "texture": "#0"}, "east": {"uv": [7.0, 2.0, 8.0, 3.0], "texture": "#0"}, "west": {"uv": [7.0, 2.0, 8.0, 3.0], "texture": "#0"}, "up": {"uv": [8.25, 2.0, 8.75, 3.0], "texture": "#0"}, "down": {"uv": [8.25, 2.0, 8.75, 3.0], "texture": "#0"}}}, {"name": "guard_end_r", "from": [10.75, 6.85, 6.95], "to": [11.5, 8.65, 9.05], "shade": true, "faces": {"north": {"uv": [6.25, 2.0, 6.75, 3.0], "texture": "#0"}, "south": {"uv": [6.25, 2.0, 6.75, 3.0], "texture": "#0"}, "east": {"uv": [7.0, 2.0, 8.0, 3.0], "texture": "#0"}, "west": {"uv": [7.0, 2.0, 8.0, 3.0], "texture": "#0"}, "up": {"uv": [8.25, 2.0, 8.75, 3.0], "texture": "#0"}, "down": {"uv": [8.25, 2.0, 8.75, 3.0], "texture": "#0"}}}, {"name": "blade_main", "from": [6.5, 8.5, 7.55], "to": [9.5, 21.5, 8.45], "shade": true, "faces": {"north": {"uv": [0.0, 0.0, 1.5, 6.5], "texture": "#0"}, "south": {"uv": [0.0, 0.0, 1.5, 6.5], "texture": "#0"}, "east": {"uv": [2.0, 0.0, 2.5, 6.5], "texture": "#0"}, "west": {"uv": [2.0, 0.0, 2.5, 6.5], "texture": "#0"}, "up": {"uv": [2.0, 0.0, 2.5, 0.5], "texture": "#0"}, "down": {"uv": [2.0, 6.0, 2.5, 6.5], "texture": "#0"}}}, {"name": "blade_tip", "from": [6.939, 20.439, 7.57], "to": [9.061, 22.561, 8.43], "shade": true, "faces": {"south": {"uv": [3.0, 0.0, 4.0, 1.0], "texture": "#0"}, "north": {"uv": [4.5, 0.0, 5.5, 1.0], "texture": "#0"}, "up": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "east": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "down": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "west": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}}, "rotation": {"origin": [8.0, 21.5, 8.0], "axis": "z", "angle": 45}}], "display": {"thirdperson_righthand": {"rotation": [0, -90, 0], "translation": [0.0, 3.2, 1.2], "scale": [0.85, 0.85, 0.85]}, "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [0.0, 3.2, 1.2], "scale": [0.85, 0.85, 0.85]}, "firstperson_righthand": {"rotation": [0, -85, 18], "translation": [1.6, 2.4, 0.8], "scale": [0.68, 0.68, 0.68]}, "firstperson_lefthand": {"rotation": [0, 85, -18], "translation": [1.6, 2.4, 0.8], "scale": [0.68, 0.68, 0.68]}, "gui": {"rotation": [0, 0, -45], "translation": [-2.2, -2.2, 0], "scale": [0.62, 0.62, 0.62]}, "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 180, -45], "translation": [0, -1.6, 0], "scale": [0.68, 0.68, 0.68]}}}, "spear": {"credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product", "texture_size": [64, 64], "textures": {"0": "forge_weapons:item/tier1_woodland_weapons", "particle": "forge_weapons:item/tier1_woodland_weapons"}, "elements": [{"name": "spear_butt", "from": [7.15, -10.0, 7.15], "to": [8.85, -8.5, 8.85], "shade": true, "faces": {"north": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "south": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "east": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "west": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "spear_shaft", "from": [7.35, -8.5, 7.35], "to": [8.65, 20.5, 8.65], "shade": true, "faces": {"north": {"uv": [0.0, 7.0, 0.75, 15.0], "texture": "#0"}, "south": {"uv": [0.0, 7.0, 0.75, 15.0], "texture": "#0"}, "east": {"uv": [0.0, 7.0, 0.75, 15.0], "texture": "#0"}, "west": {"uv": [0.0, 7.0, 0.75, 15.0], "texture": "#0"}, "up": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}, "down": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}}}, {"name": "spear_collar_low", "from": [6.85, 18.5, 6.85], "to": [9.15, 20.0, 9.15], "shade": true, "faces": {"north": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "south": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "east": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "west": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "up": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}, "down": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}}}, {"name": "spear_collar_iron", "from": [7.0, 20.5, 7.0], "to": [9.0, 22.0, 9.0], "shade": true, "faces": {"north": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "south": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "east": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "west": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "up": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "down": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}}}, {"name": "spearhead_body", "from": [6.5, 22.0, 7.55], "to": [9.5, 27.0, 8.45], "shade": true, "faces": {"north": {"uv": [10.0, 0.0, 11.5, 2.5], "texture": "#0"}, "south": {"uv": [10.0, 0.0, 11.5, 2.5], "texture": "#0"}, "east": {"uv": [11.75, 0.0, 12.25, 2.5], "texture": "#0"}, "west": {"uv": [11.75, 0.0, 12.25, 2.5], "texture": "#0"}, "up": {"uv": [11.75, 0.0, 12.25, 0.5], "texture": "#0"}, "down": {"uv": [11.75, 2.0, 12.25, 2.5], "texture": "#0"}}}, {"name": "spearhead_tip", "from": [6.939, 25.939, 7.57], "to": [9.061, 28.061, 8.43], "shade": true, "faces": {"south": {"uv": [7.0, 0.0, 8.0, 1.0], "texture": "#0"}, "north": {"uv": [8.5, 0.0, 9.5, 1.0], "texture": "#0"}, "up": {"uv": [11.75, 0.0, 12.25, 1.0], "texture": "#0"}, "east": {"uv": [11.75, 0.0, 12.25, 1.0], "texture": "#0"}, "down": {"uv": [11.75, 0.0, 12.25, 1.0], "texture": "#0"}, "west": {"uv": [11.75, 0.0, 12.25, 1.0], "texture": "#0"}}, "rotation": {"origin": [8.0, 27.0, 8.0], "axis": "z", "angle": 45}}], "display": {"thirdperson_righthand": {"rotation": [12, -90, 0], "translation": [0.0, 2.0, 1.5], "scale": [0.92, 0.92, 0.92]}, "thirdperson_lefthand": {"rotation": [12, 90, 0], "translation": [0.0, 2.0, 1.5], "scale": [0.92, 0.92, 0.92]}, "firstperson_righthand": {"rotation": [10, -85, 22], "translation": [2.0, 1.0, 0.8], "scale": [0.7, 0.7, 0.7]}, "firstperson_lefthand": {"rotation": [10, 85, -22], "translation": [2.0, 1.0, 0.8], "scale": [0.7, 0.7, 0.7]}, "gui": {"rotation": [0, 0, -45], "translation": [-0.5, -0.5, 0], "scale": [0.4, 0.4, 0.4]}, "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.42, 0.42, 0.42]}, "fixed": {"rotation": [0, 180, -45], "translation": [0, 0, 0], "scale": [0.45, 0.45, 0.45]}}}, "bow": {"credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product", "texture_size": [64, 64], "textures": {"0": "forge_weapons:item/tier1_woodland_weapons", "particle": "forge_weapons:item/tier1_woodland_weapons"}, "elements": [{"name": "bow_grip", "from": [9.5, 5.0, 7.25], "to": [11.0, 11.0, 8.75], "shade": true, "faces": {"north": {"uv": [3.0, 5.0, 3.75, 8.0], "texture": "#0"}, "south": {"uv": [3.0, 5.0, 3.75, 8.0], "texture": "#0"}, "east": {"uv": [3.0, 5.0, 3.75, 8.0], "texture": "#0"}, "west": {"uv": [3.0, 5.0, 3.75, 8.0], "texture": "#0"}, "up": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}, "down": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}}}, {"name": "limb_up_1", "from": [9.55, 10.6, 7.35], "to": [10.95, 16.0, 8.65], "shade": true, "faces": {"north": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "south": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "east": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "west": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}, "rotation": {"origin": [10.25, 10.8, 8.0], "axis": "z", "angle": 22.5}}, {"name": "limb_dn_1", "from": [9.55, 0.0, 7.35], "to": [10.95, 5.4, 8.65], "shade": true, "faces": {"north": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "south": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "east": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "west": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}, "rotation": {"origin": [10.25, 5.2, 8.0], "axis": "z", "angle": -22.5}}, {"name": "limb_up_2", "from": [7.6, 15.3, 7.45], "to": [8.85, 20.0, 8.55], "shade": true, "faces": {"north": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "south": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "east": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "west": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}, "rotation": {"origin": [8.25, 15.5, 8.0], "axis": "z", "angle": 45}}, {"name": "limb_dn_2", "from": [7.6, -4.0, 7.45], "to": [8.85, 0.7, 8.55], "shade": true, "faces": {"north": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "south": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "east": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "west": {"uv": [1.25, 7.0, 2.0, 11.0], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}, "rotation": {"origin": [8.25, 0.5, 8.0], "axis": "z", "angle": -45}}, {"name": "nock_up", "from": [4.55, 18.3, 7.35], "to": [5.85, 20.1, 8.65], "shade": true, "faces": {"north": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "south": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "east": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "west": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "up": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "down": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}}, "rotation": {"origin": [5.15, 18.7, 8.0], "axis": "z", "angle": 22.5}}, {"name": "nock_dn", "from": [4.55, -4.1, 7.35], "to": [5.85, -2.3, 8.65], "shade": true, "faces": {"north": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "south": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "east": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "west": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "up": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}, "down": {"uv": [9.0, 2.0, 9.75, 2.75], "texture": "#0"}}, "rotation": {"origin": [5.15, -2.7, 8.0], "axis": "z", "angle": -22.5}}, {"name": "bowstring", "from": [4.75, -3.5, 7.75], "to": [5.25, 19.5, 8.25], "shade": true, "faces": {"north": {"uv": [2.25, 7.0, 2.75, 15.0], "texture": "#0"}, "south": {"uv": [2.25, 7.0, 2.75, 15.0], "texture": "#0"}, "east": {"uv": [2.25, 7.0, 2.75, 15.0], "texture": "#0"}, "west": {"uv": [2.25, 7.0, 2.75, 15.0], "texture": "#0"}, "up": {"uv": [2.25, 7.0, 2.75, 7.5], "texture": "#0"}, "down": {"uv": [2.25, 14.5, 2.75, 15.0], "texture": "#0"}}}], "display": {"thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1.0, -2.0, 2.5], "scale": [0.9, 0.9, 0.9]}, "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1.0, -2.0, 2.5], "scale": [0.9, 0.9, 0.9]}, "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]}, "gui": {"rotation": [0, 0, -20], "translation": [0.2, 0.0, 0], "scale": [0.62, 0.62, 0.62]}, "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.5, 0.5, 0.5]}, "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.68, 0.68, 0.68]}}}, "staff": {"credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product", "texture_size": [64, 64], "textures": {"0": "forge_weapons:item/tier1_woodland_weapons", "particle": "forge_weapons:item/tier1_woodland_weapons"}, "elements": [{"name": "staff_butt", "from": [7.1, -7.0, 7.1], "to": [8.9, -5.5, 8.9], "shade": true, "faces": {"north": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "south": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "east": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "west": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "up": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}, "down": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}}}, {"name": "staff_shaft", "from": [7.3, -5.5, 7.3], "to": [8.7, 17.5, 8.7], "shade": true, "faces": {"north": {"uv": [3.0, 5.0, 3.75, 8.5], "texture": "#0"}, "south": {"uv": [3.0, 5.0, 3.75, 8.5], "texture": "#0"}, "east": {"uv": [3.0, 5.0, 3.75, 8.5], "texture": "#0"}, "west": {"uv": [3.0, 5.0, 3.75, 8.5], "texture": "#0"}, "up": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}, "down": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}}}, {"name": "collar_1", "from": [6.8, 13.5, 6.8], "to": [9.2, 14.8, 9.2], "shade": true, "faces": {"north": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "south": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "east": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "west": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "up": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "down": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}}}, {"name": "collar_2", "from": [6.8, 15.6, 6.8], "to": [9.2, 16.9, 9.2], "shade": true, "faces": {"north": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "south": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "east": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "west": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "up": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}, "down": {"uv": [9.0, 2.0, 10.0, 2.75], "texture": "#0"}}}, {"name": "crook_rise", "from": [7.35, 17.5, 7.35], "to": [8.65, 20.5, 8.65], "shade": true, "faces": {"north": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "south": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "east": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "west": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "crook_out", "from": [8.65, 19.2, 7.4], "to": [11.8, 20.5, 8.6], "shade": true, "faces": {"north": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "south": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "east": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "west": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "crook_up", "from": [10.5, 20.5, 7.35], "to": [11.8, 26.2, 8.65], "shade": true, "faces": {"north": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "south": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "east": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "west": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "crook_top", "from": [5.2, 24.9, 7.4], "to": [10.5, 26.2, 8.6], "shade": true, "faces": {"north": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "south": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "east": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "west": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "crook_tip", "from": [5.2, 22.2, 7.35], "to": [6.5, 24.9, 8.65], "shade": true, "faces": {"north": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "south": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "east": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "west": {"uv": [9.5, 6.5, 10.25, 9.5], "texture": "#0"}, "up": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "down": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}}}, {"name": "staff_orb", "from": [7.2, 21.8, 7.2], "to": [9.2, 23.8, 9.2], "shade": false, "faces": {"north": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}, "east": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}, "south": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}, "west": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}, "up": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}, "down": {"uv": [5.25, 6.5, 6.25, 7.5], "texture": "#0"}}, "rotation": {"origin": [8.2, 22.8, 8.0], "axis": "z", "angle": 45}}], "display": {"thirdperson_righthand": {"rotation": [0, -90, 0], "translation": [0.0, 2.5, 1.4], "scale": [0.88, 0.88, 0.88]}, "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [0.0, 2.5, 1.4], "scale": [0.88, 0.88, 0.88]}, "firstperson_righthand": {"rotation": [0, -85, 16], "translation": [1.8, 1.8, 0.8], "scale": [0.68, 0.68, 0.68]}, "firstperson_lefthand": {"rotation": [0, 85, -16], "translation": [1.8, 1.8, 0.8], "scale": [0.68, 0.68, 0.68]}, "gui": {"rotation": [0, 0, -45], "translation": [-0.8, -1.0, 0], "scale": [0.46, 0.46, 0.46]}, "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.45, 0.45, 0.45]}, "fixed": {"rotation": [0, 180, -45], "translation": [0, -0.5, 0], "scale": [0.52, 0.52, 0.52]}}}, "dagger": {"credit": "Tier 1 Starter Weapons Pack | Not an official Minecraft product", "texture_size": [64, 64], "textures": {"0": "forge_weapons:item/tier1_woodland_weapons", "particle": "forge_weapons:item/tier1_woodland_weapons"}, "elements": [{"name": "dagger_pommel", "from": [7.1, 2.0, 7.2], "to": [8.9, 3.2, 8.8], "shade": true, "faces": {"north": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "south": {"uv": [5.25, 5.0, 6.25, 5.75], "texture": "#0"}, "east": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "west": {"uv": [6.5, 5.0, 7.25, 5.75], "texture": "#0"}, "up": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}, "down": {"uv": [7.5, 5.0, 8.5, 5.75], "texture": "#0"}}}, {"name": "dagger_grip", "from": [7.4, 3.2, 7.4], "to": [8.6, 7.0, 8.6], "shade": true, "faces": {"north": {"uv": [3.0, 5.0, 3.75, 7.0], "texture": "#0"}, "south": {"uv": [3.0, 5.0, 3.75, 7.0], "texture": "#0"}, "east": {"uv": [3.0, 5.0, 3.75, 7.0], "texture": "#0"}, "west": {"uv": [3.0, 5.0, 3.75, 7.0], "texture": "#0"}, "up": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}, "down": {"uv": [4.0, 5.0, 4.75, 5.75], "texture": "#0"}}}, {"name": "dagger_guard", "from": [5.8, 7.0, 7.15], "to": [10.2, 8.2, 8.85], "shade": true, "faces": {"north": {"uv": [3.0, 2.0, 5.25, 2.75], "texture": "#0"}, "south": {"uv": [3.0, 2.0, 5.25, 2.75], "texture": "#0"}, "east": {"uv": [7.0, 2.0, 8.0, 2.75], "texture": "#0"}, "west": {"uv": [7.0, 2.0, 8.0, 2.75], "texture": "#0"}, "up": {"uv": [3.0, 3.25, 5.25, 4.25], "texture": "#0"}, "down": {"uv": [3.0, 3.25, 5.25, 4.25], "texture": "#0"}}}, {"name": "dagger_blade", "from": [6.75, 8.2, 7.6], "to": [9.25, 14.7, 8.4], "shade": true, "faces": {"north": {"uv": [7.0, 6.5, 8.25, 10.0], "texture": "#0"}, "south": {"uv": [7.0, 6.5, 8.25, 10.0], "texture": "#0"}, "east": {"uv": [8.5, 6.5, 9.0, 10.0], "texture": "#0"}, "west": {"uv": [8.5, 6.5, 9.0, 10.0], "texture": "#0"}, "up": {"uv": [8.5, 6.5, 9.0, 7.0], "texture": "#0"}, "down": {"uv": [8.5, 9.5, 9.0, 10.0], "texture": "#0"}}}, {"name": "dagger_tip", "from": [7.116, 13.816, 7.62], "to": [8.884, 15.584, 8.38], "shade": true, "faces": {"south": {"uv": [3.0, 0.0, 4.0, 1.0], "texture": "#0"}, "north": {"uv": [4.5, 0.0, 5.5, 1.0], "texture": "#0"}, "up": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "east": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "down": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}, "west": {"uv": [6.0, 0.0, 6.5, 1.0], "texture": "#0"}}, "rotation": {"origin": [8.0, 14.7, 8.0], "axis": "z", "angle": 45}}], "display": {"thirdperson_righthand": {"rotation": [0, -90, 0], "translation": [0.0, 2.8, 1.0], "scale": [0.78, 0.78, 0.78]}, "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [0.0, 2.8, 1.0], "scale": [0.78, 0.78, 0.78]}, "firstperson_righthand": {"rotation": [0, -85, 20], "translation": [1.4, 2.8, 0.6], "scale": [0.65, 0.65, 0.65]}, "firstperson_lefthand": {"rotation": [0, 85, -20], "translation": [1.4, 2.8, 0.6], "scale": [0.65, 0.65, 0.65]}, "gui": {"rotation": [0, 0, -45], "translation": [-0.8, -0.8, 0], "scale": [0.92, 0.92, 0.92]}, "ground": {"rotation": [0, 0, 45], "translation": [0, 3.0, 0], "scale": [0.55, 0.55, 0.55]}, "fixed": {"rotation": [0, 180, -45], "translation": [0, -0.5, 0], "scale": [0.92, 0.92, 0.92]}}}};
+const WEAPON_TEX_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE5UlEQVR4nO2ZX2gURxjAv12mPtgS8lQTX6o1CQmYa4xFYoxYWwj4ILQG81IoCaQivmjeqlG0D0EfClqIRq7BhpaARppWTtFImlZSk2A0J3eGK5ekMRHMaUFCSIPgw5VvLnPMjrt7s5e9vb29/OBuZ2Z3uJtv5vu7ykK4Kx6LPoapcBRCf8+Dr7wY6hoaobCyRQEAYPfLGzqSfeDgnzMa5+cPP57SPFdbVZJy/Pc/huDByAgd37FzJ3y2dze9z+6dam2mz6YDsToBF8MoKqsyvGcG/mkEFyIznkmI1Ql4UpCSyjLT+0aw3cSd1IPttFOoViegmqzmGbPFI3jPSSEQvhOZXaA2wIwTV8MKQBgA7oKezouI44FevxLo9dP2KR2ddxoV8hyVNVCnKz4oBDfCq4Td6qFCnkNkrTfjfNMujb/WY2ruX3q9OBhV+Dmt3fcVcT4/hm0+Hvi6uTnpGv+ZjNDrh6UVyTE7IJfav4cDB/dYmsQW+PTFIr229fwF7V/WwaYNBZpxnoGx6bfmD0Vimj5i5+JkIEfajkoHMGwhz14ta8YO76umV3HcCD0BMa7+dEXTF6O8ieAQehLbPAex4t+RWxMxyz/6Y39Yt81gJwGZCA456g4Ja6D/v9YfoVcrJ0KG0Pyiotc2G3NtKHxewggy0KiByyG8BzCKA0QPwRstI/hj7XoBlKwkNrJ2wMyI5RqE7TAvBKNMjyFr7T0ZCLXmgF7bGgrHbPYIrhZAZHYB8g2CO4w633f9ntSErrYD8UehGdruDASV8cC5+PjoA9pvae/TxP7MY2BOwI8Z5QSQTSPoS1EIYVTX7KBXJgS2eJGlj1ogFjircYcoDLGfbZdJ0pmEQsBPZyBonC/0H9WMpQqBc0YA4ys7zk4AO/ap8gUx3HWLNyFWAiCk4dCxRMN/AcDgBOQSBI2faP3NDOJMaJieAnYCch3F6gS0+qxdvf8b3fmL8dfxy8uJ+KEvOA6jdUeSz7E3RShk/i2U+Abp5pn6+OTT/6g9SScFd8wG6IGLP7y+il7TJRGOR2FgDDIKQUkzG5Co+QP4igvivPEK/tlN+9s+aVJkbUD9/URlZ64/BG6G6GWCvR1f0dig83oIBQBlW2sg+mRU2gbgsV/twmVzE9tUIGIhDE4VB/A6ny64Mbcd8DIqa/DFkA0fN0LszXvwxee1tM92H8Hdx88P/msZ/3Olm97N+G+oekftxcNeKHpnCX79bZj2UQUYaAPws923OaN/zDEV2NV8kup17A1a97fDVZFf/BdsjQGM0m1UASeEQGQe4lVAL/S1CluYWH0SF4xxQKZR8bjf6emBe4PGDpdXAadAYThmA3zlxVl/MyyqQqq6pF2oMj/Eq8BqcVuJjegNov/la/98IGQXGHeYnTqWE7iyILIa2r+7oREC388GhFlePhJs+vYsdXfbaHGjz9bd/3nkmZLNHTe0ARXccew+fRyCI090AyGvoVqtCHkNgl/oBnkhiAVMuw2gmyB64aZYwMyEF3ALKuYCG7d/Cu9vKYV8RJV5yKu7n8wFnj8ahJfTk2CEp73AlEN5t1tRMQ5I5QY9rQKw4gbNaoKeVgFYIdvpsKttQNTLKlAiUQ/ICxXIVwi+A1heZ14V9rQKgAReVgFCI8FwFF5O52dKrMo8tKYCW72rAmussQbkNf8DSaqnGYOkIg8AAAAASUVORK5CYII=";
+const VFX_TEX_URLS = {"sword": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEfUlEQVR4nO3dv4scZRzH8ecRtclhpexqYQ4CEmG1sRIMWBz4F8Q6jZ11ulR21nY2qU2RWrhCOMHKJi54CIFLQJ0hqWQ3hSm+4Vl5zmfnZmbn584+z/f9guFu7243c/v5zHdnZje3xgDQy+77HxSRZ1Xfs9a+s9+1gZ0i8Hxtzv3ny4v8sft4spjfSTUOEVl3va619tqwa1O4/SlC98ET+vRlsGMGXxa6+6gt+Dy4H+ZH9hP/ebaSX+tua3bN3By7CIMUgODNleB96GHgTYNvWoYhimCHDL/ssV3bFp+vzXkY+uky+6HL7S6OZzf2UYTOBdAefDH8MPiq0E8W8y9NjbqyFAtRLELXEtgxwk89+DD8quB3hd1UsRR1RehSAts1fO3Bh3f4GMG3KUKfadCqAIQvW1u925kLyj9K8LvKUFWEpiWwXcPXtNWXjXwfwj6DL/LrUFaCQQugPXxfgDD8KYPfNQ3alqBRAbKVnLnldJndN8qIyNofu3c9rBubWy+3uPV0i1vnPqegLxG+HHz4o5XAhe8LoHHLd/wdeOjhh4ol6HxDhC/RhT9YCQhfNqM/xvCLJej0UOALYJSS4LE/ZmEJGl+J8KX/3nMkJXit6krhkzoanUY8+otan7PQPPpT5adArxdtaiAi65S2/pD7vQY5OZSyLIEdP82/HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCnUd4+vi0ReRRettZ+PN3aYDKny+xb9zFbifujxo/ChVgSngBVRThZzO+6MhTeEZPpkHoByorgPoaTgCIoKIBHEXBZBPeQULafwF2U8AQIMQ1QOw24exKfAGXTYHE8Oy68azZHCg1Vvm1cDPzRwfIivwjf3p5JoKQADiW4KlvJd0ZLARxKsG1+ZL9uWoIkCuBQgm3Li/yFiDw0WgoQlgBmc1/ka/PnrhIkVQD/i7NT+P8UMDskV4CqEmiV75gCSRagWAKth4Yn/90HL+pKkGwBPFcC7VOgTtIFCHcKXQmYAvJQVQHKHgqg/MkjjVPAcSeGVE4AT/skWO7YGVTDP4WsdQqK9gJol7V4ogiJYgoAAAAAmkX9svApyU+3vw8v288ffGUipOZUMMpRAOUogHKvT70C0Xrv5uUfrYgZE6Dlzt6+rrsvTICGQbbdy+8avmT3fw8v2/mdD8PLZ0/+PQsv37r+5i3TAxNghEB7b/mz2+9ulgofzd644RYzAAqwQ7jlyz8/Prn8xvyz97eWkp+J4dwABehTgoLBws8f/L1ZKvyWv3zsFjMAzgS2UBd+yL71xXUTCSZAC1eCPfr07c1S9zMHjglQteNWPM4PHuc3CsGb1S/Pty5nPz/duvzX+db/TjqU/QMmQBfF8Ku+FgEKoBwF6KI47qu+FgH2AfocCfixH4TPTmDChMNAvSQ4SijbysOvxfAkkMc+wADhx1wCCtA1fHecHy6RloACNNTmxM2hnORpggKMFGgsJeAwsCP5497WCzPsB9/0emHGVHhFUFeFc/ux4iFAOQqgHAUAALVeAWq91VzAHD42AAAAAElFTkSuQmCC", "spear": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEe0lEQVR4nO3cv0/UYBzH8aeGTaMMDuIRjolgjCRummCEgTAxOok68RfA6uTK/QVMoE6ONxEGIZLoRoIxEiYgIMY4iPHHWNOTkrb02nvK86vt+5VcDPez8fvp06dPv3dCAKgvz/YGVI3v+z+yHvc8r1845JLtDahS4f2c4ofPW9zzPwhHMAJcULTorX2xI/v6hWHvnihbAEaevVxVvylC7C4/mRYlL3x78+hj1utmxht3XAqCJ1v0ganJAa1bJIQ4Xnt77HIw/ETxo0XfmB2cy3rtw1eHS93CYCMEnmzRZ8Yb13RvVHvz6MTVcPinxQ/3+rD4eYXvFgTbIfDSih4WPKvY800hNRK09kWscLrCEgZERzD8lOLLFj4tCDZD4IUFD4stW9hC/n76o/sjWt9un6QFZWN2cOwiAWgpLH63EJgMQN/v7bWDYJdpi8nOHfPNhv4AGNBtZFBx3G8rLH6g816REASniaZCcO4Q0Lj7dOny2NRQ3oRv/XFjVOaDJl4fSZ8i9SJZ2CDQwb9HWytzOob+tuLi2x4JMieBQRiCf8NA2DoLSCtwSGWh84Z+ncVPC4GJAPRlPXj2n7u1chYGLTM5B4rcTS+re7qYOBQUWggKw6CazUK7sPfbGAUyR4AyFapqe7+pUYCLQT0ytfeb/iwCkCO51GuKqc8kADVHABw+/od09g8QAMeOyaY/kwDksHH8N/nZBCBDkQ6fsiEANVdoIYiWsBoGwERL2MDU4bYLXT910udkS9hpb0IyGKbDMd8Uo+1NYW0SaAItYT30ANjq2I2e/+vaBlrCLDeB2G4OoSUs4ytcrqwG6hyB+jqXdrdWxO7y/zsGWyZawvpL1RJWZbSEOToPMHH8D9ASJnFMNtkRJFxbB0jrD1TNtWHbc2Ae4GRPYJ34hs8GTLeGcy0gh80fdDAx7yAAEquCwZ6p8/ic9j1B3QiAxCigMwS2vh9IAAocClSHwOaXQwmApGAUUBkCG8N+FGcBkir/AxHIV5ufiMnirz+KDX/exBunFnF08yvyI1GFWsIgziaFQRDCeUEQBNnjue2fiSMAGoKQx2aTSRIB0BCEXp7niuIBuDkq1Q9QF55jBb7wOkBysifjIq+FQyNAUEjZWb6q4i/u+Z+jfy8Me7dUvC8kVwJlCqp6z59viqHgpvI90WMAonu+/3N1/+yBG+NDsVvKc+q2NlDZEaBrCBJ0Fb+1Lw6Cm6r3Q8GVwKziR3lXp5sy7wt7pK4GnivslfvXO7es56AcI8C5iVvyPD9ynO9IFF78ev899vfXzfiQ/WUn9l175gduKNYPkCx+t/vgPBpCaq5YAJLDfbf74DzpfoDYmUA47EeKzySwXDgNrLlCS8Fpe3n0Pi4CVSwAecVPe4wQVPBycKz4wXl+9JbyHEJQoUOAzMINizwVvhjUK0JQDsXbwnefv4u90ciLB0q2CCXpCUys7aOcWAquOQJQcwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIRq/wDL194neSeqRQAAAABJRU5ErkJggg==", "bow": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAF0klEQVR4nO2dPWgcRxiGZ4VIE3RJEUjSyIVUOCqCEamC0qTxgoWRO+E0KmwwKWJIEWQjGWELdKQIuLENcqFGRp1VnOHSmEAOV0GIFIoLqYibJJAiOeEmzYUJN86nYfZ2Zm9+d98HlvPt7e4Yv+98883PjhkDADSXzPYDB4PB65EFZtnbLGI6z3tPxZ8XP1+4Qr+Lc6xGTNgUvkx8cd1a//hnFhmd572nOuLzc6t3v33AasLYEYCKvn56cmJ6/2Zr9mMWmM5Q6F7vxW/8s33nmy9lkYvOsaYaoEj4vY2dg1H3LW+szMdgBC764rBGC+GFqPnS8ha9tru/d0ucuzA//47KEKmaYdKG+FT04+82V0bdu8fYjsoMvFnwZQJZ/MODg7+F0PSTQs5tUUM0LgII8UWtF+KXCS8z+/XajioiuDaBEF/U3kNJfF1oRKDRILVIkI0rvqnwKiP4MoFK/K6h8CpSzg2MewE2xefwZ5TlDbZwIT6NIqmJX6mbx9tqEb5twp/Jny0O5gDRhXPRfufDZ/Lnp9RNzExDv62ar9Mc2GwKaMJnq+arTCB6CbWKBi5r/qhIkELNl+FlpBQBSnMAndE9V9gwgTya54P2sFeQghG0kkDXod91Uug69FNSGyOYiLX224gCtPb7EL/Wmb/vsm30COQJHp+sDsN/7M1AaRMgD/X6wlaZvO8fIiS3FZNHtZ4OjhE68OObPJE8YCLm9l9QtRkIFf5TQisC+Mj+bZcZOgHsDsuMvSkoNUCI9t9m2XSc3jftyMUvNUCVFT4xwfv/Ibt/eQJ5QK2TQNXqHtAQA4TsAcjEPClUWwPE0gNoR54HjDTAvamZGZYwCwuffhiy/O7+3q2YxdeKAEWreH1go+yQSeBq5OJrNwE+1gG4KFPkASESwTyR5HMihVe4qqwMUr3ZE4o2ksDm0o5Y/FIwHVyd2kwHh8gDbJYVIg/Il5a3Yu/+aRkghjxgnJXBofKALun+xd4EaEUAPh7Au2S+VgXb7nry8QC6XNs1qwnUfG0DhIwCNt4LEBs6+JoXyEkZsdd+oxzARxRwUftpU8CjgEsT5NKLISmgZQARBVyawOVbQT6agjzRt4K0IwBtCmybwIf4tCmw3SvIExW/0mygmCCyZQJXYb+sV2CrOcgTFr+xG0SI1UJtkhhWmTRKXfxKEYDmAyInqFq4b/HlpqAzTAz5d91oIK6rg/hWN4kyFU9e6h1ikyg2REQDnhvQRaSq9/xUc/ypim91mzjT8QJhgNDbxHVG7BbWhK3irO8UmiodzU0iacRgNQAGUDBK/LptFQsAAAAAAAAAAIDmgIGgisx17m/T70eLN6+zBKnt28FADxig4cAADWdsA6x8dXuHH+NeQ681KZsF4sIn58/Tg9WF/rUbf/Ej9N8j1mRPcPX373+kBzO4N8r/NaxM9LX+8a8sEJut2XMsIHOd+9umWX5V8df6x7/Q75ut2Y/o9/61G2d+bz1+dOZ3UyYHg8E/qh8G2w+V512yfnryZkVOmfl+eHH0UueZvfzyRd8mmBuz5t+bmpnmn+unJ69Uv09t3Plv65vTjbvKfy8TkASWQEXfHfxvxEvvz0zTQ3VNCmMDk1mWvaVqAlqPH71Lvze5CThavHld1Gou8BeZ+u9jS/yimi+wUfMLRwKFEWQD6MLv172Xm8pEXNPrbbNLBB5FkUFiBEPBY5hgiU2/xz/32as/UxSfAwMUJG5y356281R8ATUB59kfZ8P44U8vzyStseQHSAIrIItfdC4FYICGAwNUQA73RedSADmAIUgCG8xuDbuBaAIq9BJUAtNzKUwCCWAAC+KnbAIYoKL4vJ9Pj1RNAANoYjJwE8sgjw4wgCNBUzEBuoEVkVcBPfng4mcsQd6sCAJmyGP7qYImoOHAAA0HBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWgn8B6wIcHmI/quQAAAAASUVORK5CYII=", "staff": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFf0lEQVR4nO2dP4gdRRzH98WgYhoLQbE4hbM4A0a5XJEELB4WFrEIlrlOFASLdCIWFhYidhaCELF7KSWFKSzEQogp7g7/QLzCA00hChY2ERXkZEIGfvfL/vnN7Oyf2f18YLn39mbeLu/7nd/O/HZ2XlEAAADAHFn0cZDbh//+GVPvxOL+h9OfDfRigDLRP/rn+wNL3TceOLWu92GGDAygRbcKHmoIzDAyA1iFf/PBrdOyji/nBJaifvD3zm5ZfYwwQgNI8bXwUnBdR5fVJpBoQ0gjEA0GNIAX3yq8r+PLu3JS3DoT1BlhCBMsd1eX6/7/1ent14qpGqCq1dcJXyZ+lahNgmrT+Nd9GGHZIHxuplj00eqrxJdiymgQagJfp0sTLJXwF559ZtNS7+p3P+yN2SCLtuI3CV8nfhkhJpDlfZ2UJlgK0a2Ch2IxSJfGWPQp/md7O/uWY728ubUxpAmWd4WvE/3V+zbuyVV4Pvlvv3QUdOn4qcbvq2+CDFAmvgzhKcRPZYIYAyx3V5e16HVCd0mViayRxBo1FjGtv6oDVzXOd+LfOPf6dhHAmesfrywmcOegzyckCizvij6U0H2ayJlEG+NYrPj6ta4jy4eK73B1/Oe7zypLLXvBdRTyx469BzEnFimu+74Vulb75dlXzls7fFZky37hm0+vOXNURZ82/YEllwB769d0Jb7FBPpYMZcCCZ3AkYlfZwJLWfc3tlNYzHUYGGKAkHF+W6x5ghQGmHUiyCpqn+K3MUEXyaEppIKPl+209p6HEN8fy4nrRwcWca3lrCJO+maQRdihxA9t4V1EgSnRmAcYq/jy2FV5AogwQNMX2Sa92wX+HCwmwCQtI0Db9G4XuHMIMQEYDFAW3sfW8jVVJtDpYYiIAGO55jdBnyCcY1MR34MJEhpAzwGomq49NjBBIgPkfN3k2t8iE6jJIfTnFqWyiAD+RkrOX2rZc4ZgNIBLneZmAhmtSP8mGAXkZgJy/x3kAXIxAeInMkCZ2NIEfrbumKiaQawnhkCLewHaBG4qWDEw1unjYDRA0xc4tkgQIj7mSDQfYCx9Aq75HRqgSeChTRA6G6jv88vaANZQOZQJYlo+4b+jTGDfJoidFg4J+wAa95BGHybQD4Z0dRwQt4Pd5r74MmHlfjccqyvbFv+57hhNw09ZliliCSOAFFa/dnPzuooElodDy84LEtwMslxH/Q0YJ0zqPoG+5kvx6z5/yBXEJnczyP3VonrRy+YKaBPEZAxdnZChnnyN+D0uEWOtk3qJGG3EFEvEzBEWiZo5LBM3cwZbKLJsdY8xLxQ5VQZbKlbXiRWfhaMzXizalw1N73po9e1hufiZww9GzBx+Mmbm8KNRM4efjQMAAAAAAJgVvQwDp8jJzz88slbwzZcuZbE2cCfTwiFfMMDMwQAzx7RKGNzLc1sbRx6Nv1nkCREgsLPXV92+IAIYhQzt5ceK/9bt6z/K9++fOPe0fH/487s35PvFk++cKVpABOhA0LYt/+2HNtfcVlng8Yvrd7YEYIAGZMtfHf70i399/tH1NbmVlckhN4ABWphAk0r89/7au+W2ygK/Xjm4syWATGAAdeJLthdPPVFkAhEgAC3shWLtEbfVlRk7RICKjpse58vrvEMLf7W49Yd8f+33gyMh/Nud/SMPx46lf0AEiECLX7UvBzDAzMEAEehwX7UvB+gDtBgJ+LAvxacTOGFWDAPny0kxSihr5XJfDjeBPPQBEoifswkwQKT4bpwvt1xNgAGMhCRuxpLksYABOhI0FxMwDIzk4m9ffC3fX3nsxeeLDGFGUCQ6t58rXAJmDgaYORgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYLT8D5j3SPpo4nzlAAAAAElFTkSuQmCC", "dagger": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEiklEQVR4nO3dvWtbVxjH8XNKXwItnWySdGhKQk1qaJdOBQe69S9I52Do1rlbpm6ZsxVE5mbo3K1gQacuKbhGIqYptE2wp1IHux2ecBSOc3R879V9lXTO8/3AxZZtKbJ+v/vcFymWMQD0ssv+B0XkqOx71trN5d4b2FUEPj0zB/7z8eHxY/dxd3vzTq5xiMhJ2+taa9/u995Et7+K0H3whL76Mtghgy8K3X3UFvw0eBy2LtlP/eeTU/ml6rY+fMvcHLoIvRSA4M2F4H3oYeB1g69bhj6KYPsMv2jbrm2Nn56ZgzD00f7R921ud+f6xo1lFKF1AbQHH4cfBl8W+u725pemQlVZ4kLERWhbAjtE+LkHH4ZfFvyisOuKS1FVhDYlsG3D1x58+IAPEXyTInSZBo0KQPgyt9a7nbmg/IMEv6gMZUWoWwLbNnxNa33RyPchLDP4mL8PRSXotQDaw/cFCMNfZfCLpkHTEtQqwORU9twy2j96YJQRkRN/7N72sG5o7n65xd1Pt7j73OUU9DnCl7UPf7ASuPB9ATSu+Y5/ANc9/FBcgtY3RPiSXPi9lYDwZTb6Uww/LkGrTYEvgFFKgm1/ysIS1L4S4Uv3vedESvBa2ZXCJ3U0GiU8+mONz1loHv258lOg04s2NRCRk5zW/pD7vXo5OZSzSQY7fpp/PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBNg7x9fFMi8ii8bK39ZHX3Bisz2j+65z5OTsX9UeNH4UIsGU+AsiLsbm9+48oQvSMm0yH3AhQVwX0MJwFFUFAAjyLgvAhuk1C0n8BDlPEECDENUDkNeHgynwBF02Dn+sYH0btmc6RQU+nbxqXAHx2MD49/D9/enkmgpAAOJbhocir3jZYCOJRg3tYl+3XdEmRRAIcSzBsfHj8XkR+MlgKEJYCZPRbTM/PnohJkVQD/i7NT+GoKmAWyK0BZCbSa1pgC2Z8s0nySaPTyMbhfVoIsJ0DITQLtU6BK1gUIdwpdCTROgd2Xm8PnZZuCrAsQ7w9AsXB/wCg0KdkPyH4CeNonwbhiM6CKfwpZ6xQU7QXQbtLgiSJkiikAAAAAaJb0y8JXSX66/V142X7+8CuTIDWnglGMAihHAZR7fdV3IFnv3Tz/oxUpYwI03Nlb1nWXhQlQM8ime/ltw5enD34LL9srdz4KL+89+W8vvHzr2pu3TAdMgAEC7bzmX759dbaU+PjyGzfcYnpAARYI13z558cn59+4svP+3FLwMymcG6AAXUoQ6S38Zw//ni0lfn32/2O3mB5wJrCBqvBD9t0vrplEMAEauBDsO59tzJaqn1lzTICyHbf4OD/Yzs9EwZt/fz6eu/x0/Mfc5b8O5v530rrsHzAB2ojDL/taAiiAchSgjXjcl30tAewDdDkS8GM/CJ+dwIwJh4F6SXCUULSWh19L4Ukgj32AHsJPuQQUoG347jg/XBItAQWoqcmJm3U5yVMHBRgo0FRKwGFgSzK5O/fCDLv1bacXZqwKrwhqKzq3nyo2AcpRAOUoAACo9QITEdXPMTkwBwAAAABJRU5ErkJggg=="};
+
+const WEAPON_META = {
+  sword:  { desc: "Sword: 3-Hit Slash Combo ('/' → '\\' → Wide Finisher ✦)", gripY: 5.0, scale1p: 0.66, scale3p: 0.85, pitch3p: -65, rotY3p: Math.PI/2 },
+  spear:  { desc: "Spear: Planar Thrust Flurry (Beveled Lances + Sonic Collars + Glints ✦)", gripY: 6.0, scale1p: 0.62, scale3p: 0.86, pitch3p: -102, rotY3p: Math.PI/2 },
+  bow:    { desc: "Bow: Sonic Release (Charge Glint → Twin Mach Crescents + Boot Dust ✦)", gripY: 8.0, scale1p: 0.66, scale3p: 0.85, pitch3p: -78, rotY3p: Math.PI/2 },
+  staff:  { desc: "Staff: 3-Hit Forest-Wisp Rune Cast (Rune Ring → Nova Burst ✦)", gripY: 7.0, scale1p: 0.62, scale3p: 0.85, pitch3p: -55, rotY3p: Math.PI/2 },
+  dagger: { desc: "Dagger: Ultra-Fast Assassin Flurry ('/' → '\\' → Dual Cross-X ✕✦)", gripY: 5.2, scale1p: 0.68, scale3p: 0.80, pitch3p: -60, rotY3p: Math.PI/2 },
+};
+
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101914);
+scene.fog = new THREE.Fog(0x101914, 7, 26);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 100);
+scene.add(new THREE.AmbientLight(0xbcccd8, 0.88));
+const dl = new THREE.DirectionalLight(0xfff5e4, 0.92);
+dl.position.set(4, 10, 6);
+scene.add(dl);
+
+// Blocky forest grass floor
+const fc = document.createElement('canvas');
+fc.width = 64; fc.height = 64;
+const fctx = fc.getContext('2d');
+for (let y = 0; y < 64; y += 4) for (let x = 0; x < 64; x += 4) {
+  const v = ((x * 7 + y * 13) % 19) - 9;
+  fctx.fillStyle = `rgb(${34+v}, ${62+v}, ${34+v})`;
+  fctx.fillRect(x, y, 4, 4);
+}
+const fTex = new THREE.CanvasTexture(fc);
+fTex.magFilter = fTex.minFilter = THREE.NearestFilter;
+fTex.wrapS = fTex.wrapT = THREE.RepeatWrapping;
+fTex.repeat.set(24, 24);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(48, 48), new THREE.MeshLambertMaterial({ map: fTex }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+const gh = new THREE.GridHelper(32, 32, 0x2a4030, 0x1b2b20);
+gh.position.y = 0.005;
+scene.add(gh);
+
+// Zombie Target Dummy
+const dummyGroup = new THREE.Group();
+dummyGroup.position.set(0, 0, -1.85);
+const dummyMats = [];
+function addDummyPart(w, h, d, x, y, z, col) {
+  const m = new THREE.MeshLambertMaterial({ color: col });
+  dummyMats.push({ mat: m, base: new THREE.Color(col) });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.position.set(x, y, z);
+  dummyGroup.add(mesh);
+}
+addDummyPart(0.25, 0.75, 0.25, -0.13, 0.375, 0, 0x2e3b6e);
+addDummyPart(0.25, 0.75, 0.25,  0.13, 0.375, 0, 0x2e3b6e);
+addDummyPart(0.50, 0.75, 0.25,  0.00, 1.125, 0, 0x2d7b74);
+addDummyPart(0.50, 0.50, 0.50,  0.00, 1.75,  0, 0x4b7843);
+addDummyPart(0.25, 0.25, 0.65, -0.38, 1.35, 0.25, 0x4b7843);
+addDummyPart(0.25, 0.25, 0.65,  0.38, 1.35, 0.25, 0x4b7843);
+scene.add(dummyGroup);
+
+// 3rd-Person Steve
+const playerGroup = new THREE.Group();
+function addP(w, h, d, x, y, z, col) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: col }));
+  mesh.position.set(x, y, z);
+  playerGroup.add(mesh);
+}
+addP(0.25, 0.75, 0.25, -0.13, 0.375, 0, 0x3b486e);
+addP(0.25, 0.75, 0.25,  0.13, 0.375, 0, 0x3b486e);
+addP(0.50, 0.75, 0.25,  0.00, 1.125, 0, 0x4b6a88);
+addP(0.50, 0.50, 0.50,  0.00, 1.75,  0, 0xd9b391);
+addP(0.10, 0.06, 0.02, -0.11, 1.77, -0.255, 0x262038);
+addP(0.10, 0.06, 0.02,  0.11, 1.77, -0.255, 0x262038);
+addP(0.24, 0.72, 0.24, -0.37, 1.12,  0, 0xd9b391);
+const rightArmPivot = new THREE.Group();
+rightArmPivot.position.set(0.37, 1.42, 0);
+const armMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.24), new THREE.MeshLambertMaterial({ color: 0xd9b391 }));
+armMesh.position.set(0, -0.30, 0);
+rightArmPivot.add(armMesh);
+playerGroup.add(rightArmPivot);
+playerGroup.visible = false;
+scene.add(playerGroup);
+
+// Load pixel-art textures
+const loader = new THREE.TextureLoader();
+function loadPixTex(url) {
+  const t = loader.load(url);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const weaponTex = loadPixTex(WEAPON_TEX_URL);
+const vfxTexs = {};
+for (const k of Object.keys(VFX_TEX_URLS)) vfxTexs[k] = loadPixTex(VFX_TEX_URLS[k]);
+
+// Build java_block weapon mesh
+function buildWeaponMesh(data, gripY) {
+  const group = new THREE.Group();
+  const faceOrder = ['east', 'west', 'up', 'down', 'south', 'north'];
+  for (const el of data.elements) {
+    const w = (el.to[0] - el.from[0]) / 16;
+    const h = (el.to[1] - el.from[1]) / 16;
+    const d = (el.to[2] - el.from[2]) / 16;
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uvAttr = geo.attributes.uv;
+    for (let fi = 0; fi < 6; fi++) {
+      const fiData = el.faces[faceOrder[fi]];
+      if (!fiData) continue;
+      const [u0, v0, u1, v1] = fiData.uv.map(v => v / 16);
+      const b = fi * 4;
+      uvAttr.setXY(b+0, u0, 1-v0); uvAttr.setXY(b+1, u1, 1-v0);
+      uvAttr.setXY(b+2, u0, 1-v1); uvAttr.setXY(b+3, u1, 1-v1);
+    }
+    uvAttr.needsUpdate = true;
+    const mat = (el.shade === false)
+      ? new THREE.MeshBasicMaterial({ map: weaponTex, alphaTest: 0.5 })
+      : new THREE.MeshLambertMaterial({ map: weaponTex, alphaTest: 0.5 });
+    const mesh = new THREE.Mesh(geo, mat);
+    const cx = ((el.from[0] + el.to[0]) / 2 - 8) / 16;
+    const cy = ((el.from[1] + el.to[1]) / 2 - gripY) / 16;
+    const cz = ((el.from[2] + el.to[2]) / 2 - 8) / 16;
+    if (el.rotation) {
+      const ox = (el.rotation.origin[0] - 8) / 16;
+      const oy = (el.rotation.origin[1] - gripY) / 16;
+      const oz = (el.rotation.origin[2] - 8) / 16;
+      const piv = new THREE.Group();
+      piv.position.set(ox, oy, oz);
+      mesh.position.set(cx - ox, cy - oy, cz - oz);
+      piv.rotation[el.rotation.axis] = THREE.MathUtils.degToRad(el.rotation.angle);
+      piv.add(mesh);
+      group.add(piv);
+    } else {
+      mesh.position.set(cx, cy, cz);
+      group.add(mesh);
+    }
+  }
+  return group;
+}
+
+const hand1P = new THREE.Group();
+camera.add(hand1P);
+scene.add(camera);
+
+const meshes1P = {}, meshes3P = {};
+for (const k of Object.keys(WEAPONS_JSON)) {
+  const meta = WEAPON_META[k];
+  const m1 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
+  m1.rotation.y = Math.PI / 2;
+  m1.scale.setScalar(meta.scale1p);
+  m1.visible = (k === 'sword');
+  hand1P.add(m1);
+  meshes1P[k] = m1;
+
+  const m3 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
+  m3.scale.setScalar(meta.scale3p);
+  m3.position.set(0, -0.60, -0.10);
+  m3.rotation.order = 'XYZ';
+  m3.rotation.set(THREE.MathUtils.degToRad(meta.pitch3p), meta.rotY3p, 0);
+  m3.visible = (k === 'sword');
+  rightArmPivot.add(m3);
+  meshes3P[k] = m3;
+}
+
+// Helper to build textured VFX quads
+const allVfxMats = [];
+function makeQuad(w, h, tex, u0, vTop, u1, vBot, horiz=false, northHalf=false) {
+  const geo = new THREE.PlaneGeometry(w, h);
+  if (horiz) {
+    geo.rotateX(-Math.PI / 2);
+    if (northHalf) geo.translate(0, 0, -h / 2);
+  }
+  const uv = geo.attributes.uv;
+  uv.setXY(0, u0, vTop); uv.setXY(1, u1, vTop);
+  uv.setXY(2, u0, vBot); uv.setXY(3, u1, vBot);
+  uv.needsUpdate = true;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 1.0 });
+  allVfxMats.push(mat);
+  return new THREE.Mesh(geo, mat);
+}
+
+// --- VFX RIG A: SWORD & DAGGER (4-Frame Wipe + Echo + Starburst + Sparks) ---
+function createSlashRig(tex, size, isDagger) {
+  const piv = new THREE.Group();
+  piv.position.set(0.05, 1.28, -0.10);
+  const f = [
+    makeQuad(size, size, tex, 0.0, 1.0, 0.5, 0.5, true),
+    makeQuad(size, size, tex, 0.5, 1.0, 1.0, 0.5, true),
+    makeQuad(size, size, tex, 0.0, 0.5, 0.5, 0.0, true),
+    makeQuad(size, size/2, tex, 0.5, 0.5, 1.0, 0.25, true, true),
+  ];
+  f.forEach(m => { m.visible = false; piv.add(m); });
+  const echo = makeQuad(size * (isDagger ? 0.95 : 0.78), size * (isDagger ? 0.95 : 0.78), tex, 0.5, 1.0, 1.0, 0.5, true);
+  echo.position.y = 0.05; echo.visible = false; piv.add(echo);
+
+  const star = new THREE.Group();
+  star.position.set(0, 0, -size * 0.48);
+  const ss = isDagger ? 0.62 : 0.75;
+  const s1 = makeQuad(ss, ss, tex, 0.50, 0.25, 0.75, 0.00);
+  const s2 = makeQuad(ss, ss, tex, 0.50, 0.25, 0.75, 0.00); s2.rotation.y = Math.PI / 2;
+  star.add(s1, s2); star.visible = false; piv.add(star);
+
+  const sparks = new THREE.Group();
+  [[-0.85, 0.18, -0.82, 0xfff5c0], [0.80, -0.12, -0.92, 0xd8f0ff], [0.10, 0.28, -1.2, 0xffe49e]].forEach(([x,y,z,c]) => {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: c }));
+    sp.position.set(x * (size/2.625), y, z * (size/2.625));
+    sparks.add(sp);
+  });
+  sparks.visible = false; piv.add(sparks);
+  scene.add(piv);
+  return { piv, f, echo, star, sparks, isDagger };
+}
+
+// Crossed '+' Z-axis beam pair (vertical Y-Z plane + horizontal X-Z plane) with uTip strictly at -Z (Forward) and uTail at +Z (Rear)!
+function makeZBeamPair(len, h, tex, uTip, vTop, uTail, vBot) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 1.0 });
+  allVfxMats.push(mat);
+
+  // Plane 1 (Vertical Y-Z): rotateY(-PI/2) maps local x (-len/2..+len/2) -> z (-len/2..+len/2), y -> y
+  const geo1 = new THREE.PlaneGeometry(len, h);
+  geo1.rotateY(-Math.PI / 2);
+  geo1.translate(0, 0, -len / 2);
+  const uv1 = geo1.attributes.uv;
+  uv1.setXY(0, uTip, vTop); uv1.setXY(1, uTail, vTop);
+  uv1.setXY(2, uTip, vBot); uv1.setXY(3, uTail, vBot);
+  uv1.needsUpdate = true;
+
+  // Plane 2 (Horizontal X-Z): rotateX(-PI/2) then rotateY(-PI/2) maps (x, y, 0) -> (+y, 0, +x) -> FLAT horizontal along Z!
+  const geo2 = new THREE.PlaneGeometry(len, h);
+  geo2.rotateX(-Math.PI / 2);
+  geo2.rotateY(-Math.PI / 2);
+  geo2.translate(0, 0, -len / 2);
+  const uv2 = geo2.attributes.uv;
+  uv2.setXY(0, uTip, vTop); uv2.setXY(1, uTail, vTop);
+  uv2.setXY(2, uTip, vBot); uv2.setXY(3, uTail, vBot);
+  uv2.needsUpdate = true;
+
+  g.add(new THREE.Mesh(geo1, mat), new THREE.Mesh(geo2, mat));
+  return g;
+}
+
+// --- VFX RIG B: SPEAR — PLANAR THRUST FLURRY (4 Asymmetric Beveled Lances + Twin Sonic Collars + Glints!) ---
+function createSpearRig(tex) {
+  const piv = new THREE.Group();
+  piv.position.set(0.05, 1.26, -0.10);
+  function mkLance(x, y, z, len, h, vTop, vBot) {
+    const g = makeZBeamPair(len, h, tex, 0.0, vTop, 0.5, vBot);
+    g.position.set(x, y, z);
+    g.visible = false; piv.add(g);
+    return g;
+  }
+  const lances = [
+    mkLance( 0.00,  0.00, -0.15, 2.35, 0.58, 1.00, 1.0 - 20/128),
+    mkLance(-0.26,  0.28, -0.20, 2.05, 0.40, 1.0 - 22/128, 1.0 - 36/128),
+    mkLance( 0.28, -0.22, -0.25, 2.15, 0.44, 1.0 - 22/128, 1.0 - 36/128),
+    mkLance(-0.10,  0.14, -0.20, 2.55, 0.64, 1.00, 1.0 - 20/128),
+  ];
+  const col1 = makeQuad(1.38, 1.62, tex, 0.5, 1.0, 0.5 + 48/128, 1.0 - 48/128);
+  col1.position.set(0, 0, -0.85); col1.rotation.x = 0.20; col1.visible = false; piv.add(col1);
+  const col2 = makeQuad(1.15, 1.38, tex, 0.5, 1.0, 0.5 + 48/128, 1.0 - 48/128);
+  col2.position.set(0.12, -0.10, -1.35); col2.rotation.x = -0.18; col2.visible = false; piv.add(col2);
+
+  const glints = [0, 1].map(i => {
+    const sg = new THREE.Group();
+    sg.position.set(i === 0 ? 0 : 0.26, i === 0 ? 0 : -0.20, i === 0 ? -1.85 : -1.95);
+    const a = makeQuad(0.82, 0.82, tex, 0.0, 1.0 - 40/128, 0.25, 1.0 - 72/128);
+    const b = makeQuad(0.82, 0.82, tex, 0.0, 1.0 - 40/128, 0.25, 1.0 - 72/128); b.rotation.y = Math.PI/2;
+    sg.add(a, b); sg.visible = false; piv.add(sg);
+    return sg;
+  });
+  scene.add(piv);
+  return { piv, lances, col1, col2, glints };
+}
+
+// --- VFX RIG C: BOW — CHARGE & SONIC RELEASE (Twin Mach Crescents + Boot Dust Ring + Razor Mint Arrow Streak!) ---
+function createBowRig(tex) {
+  const piv = new THREE.Group();
+  piv.position.set(0.05, 1.38, -0.25);
+  const m1 = makeQuad(1.50, 1.75, tex, 0.0, 1.0, 48/128, 1.0 - 48/128);
+  m1.position.z = -0.65; m1.visible = false; piv.add(m1);
+  const m2 = makeQuad(1.18, 1.40, tex, 0.0, 1.0, 48/128, 1.0 - 48/128);
+  m2.position.z = -1.25; m2.visible = false; piv.add(m2);
+
+  const dust = makeQuad(1.75, 1.75, tex, 48/128, 1.0, 96/128, 1.0 - 48/128, true);
+  dust.position.set(0, -1.33, 0.25); dust.visible = false; piv.add(dust);
+
+  const arrow = makeZBeamPair(2.6, 0.56, tex, 0.0, 1.0 - 52/128, 0.5, 1.0 - 72/128);
+  arrow.visible = false; piv.add(arrow);
+
+  const star = new THREE.Group();
+  star.position.z = -0.45;
+  const s1 = makeQuad(0.95, 0.95, tex, 0.5, 1.0 - 52/128, 0.75, 1.0 - 84/128);
+  const s2 = makeQuad(0.95, 0.95, tex, 0.5, 1.0 - 52/128, 0.75, 1.0 - 84/128); s2.rotation.y = Math.PI/2;
+  star.add(s1, s2); star.visible = false; piv.add(star);
+
+  const motes = new THREE.Group();
+  motes.position.z = -0.55;
+  [[-0.45, 0.28, 0, 0x7cf2dc], [0.45, -0.25, -0.1, 0xf26468], [0, 0.48, -0.2, 0xc8fff2]].forEach(([x,y,z,c]) => {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.075), new THREE.MeshBasicMaterial({ color: c }));
+    sp.position.set(x, y, z); motes.add(sp);
+  });
+  motes.visible = false; piv.add(motes);
+  scene.add(piv);
+  return { piv, m1, m2, dust, arrow, star, motes };
+}
+
+// --- VFX RIG D: STAFF (Spinning Forest-Mint Rune Circle + Wisp Bolt + Nova Starburst) ---
+function createStaffRig(tex) {
+  const piv = new THREE.Group();
+  piv.position.set(0.05, 1.42, -0.45);
+  const r1 = makeQuad(1.65, 1.65, tex, 0.0, 1.0, 0.5, 0.5);
+  r1.position.z = -0.45; r1.visible = false; piv.add(r1);
+  const r2 = makeQuad(2.15, 2.15, tex, 0.0, 1.0, 0.5, 0.5);
+  r2.position.z = -0.85; r2.visible = false; piv.add(r2);
+
+  const bolt = makeZBeamPair(1.9, 0.65, tex, 0.5, 1.0, 1.0, 0.75);
+  bolt.visible = false; piv.add(bolt);
+
+  const star = new THREE.Group();
+  star.position.z = -1.35;
+  const s1 = makeQuad(1.05, 1.05, tex, 0.50, 0.50, 0.75, 0.25);
+  const s2 = makeQuad(1.05, 1.05, tex, 0.50, 0.50, 0.75, 0.25); s2.rotation.y = Math.PI / 2;
+  star.add(s1, s2); star.visible = false; piv.add(star);
+  scene.add(piv);
+  return { piv, r1, r2, bolt, star };
+}
+
+const rigs = {
+  sword:  createSlashRig(vfxTexs.sword, 2.625, false),
+  dagger: createSlashRig(vfxTexs.dagger, 1.75, true),
+  spear:  createSpearRig(vfxTexs.spear),
+  bow:    createBowRig(vfxTexs.bow),
+  staff:  createStaffRig(vfxTexs.staff),
+};
+
+function hideAllVfx() {
+  for (const k of ['sword', 'dagger']) {
+    rigs[k].f.forEach(m => m.visible = false);
+    rigs[k].echo.visible = rigs[k].star.visible = rigs[k].sparks.visible = false;
+  }
+  rigs.spear.lances.forEach(m => m.visible = false);
+  rigs.spear.col1.visible = rigs.spear.col2.visible = false;
+  rigs.spear.glints.forEach(m => m.visible = false);
+  rigs.bow.m1.visible = rigs.bow.m2.visible = rigs.bow.dust.visible = rigs.bow.arrow.visible = rigs.bow.star.visible = rigs.bow.motes.visible = false;
+  rigs.staff.r1.visible = rigs.staff.r2.visible = rigs.staff.bolt.visible = rigs.staff.star.visible = false;
+}
+
+// Synthesized Web Audio FX tailored per weapon!
+let audioCtx = null;
+function playWeaponSFX(w, hitIdx) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    if (w === 'staff') {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      const baseF = hitIdx === 2 ? 520 : (hitIdx === 1 ? 740 : 620);
+      osc.frequency.setValueAtTime(baseF, now);
+      osc.frequency.exponentialRampToValueAtTime(baseF * 1.45, now + 0.16);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.22);
+      return;
+    }
+    const dur = w === 'dagger' ? 0.09 : 0.14;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const t = i / d.length;
+      d[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * (1 - t) * 0.35;
+    }
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass';
+    const mult = w === 'dagger' ? 1.55 : (w === 'bow' ? 1.35 : (hitIdx === 2 ? 0.85 : (hitIdx === 1 ? 1.25 : 1.05)));
+    flt.frequency.setValueAtTime(1150 * mult, now);
+    flt.frequency.exponentialRampToValueAtTime(360 * mult, now + dur);
+    flt.Q.value = 1.9;
+    src.connect(flt); flt.connect(audioCtx.destination);
+    src.start(now);
+  } catch (e) {}
+}
+
+let currentWeapon = 'sword';
+let camMode = '1p';
+let speedMult = 1.0, scaleMult = 1.0, alphaMult = 1.0;
+let combo = 0, activeHit = 0, comboReset = 0, animTime = -1, dummyFlash = 0;
+let orbitYaw = 0.65, orbitPitch = 0.30, orbitDist = 3.6, isDragging = false, lastX = 0, lastY = 0;
+
+function selectWeapon(w) {
+  currentWeapon = w;
+  combo = 0; animTime = -1;
+  hideAllVfx();
+  document.getElementById('wDesc').textContent = WEAPON_META[w].desc;
+  for (const k of Object.keys(WEAPONS_JSON)) {
+    meshes1P[k].visible = (k === w);
+    meshes3P[k].visible = (k === w);
+    document.getElementById('wb-' + k).classList.toggle('active', k === w);
+  }
+  document.getElementById('stMove').textContent = w.toUpperCase() + ' Ready';
+  document.getElementById('stCombo').textContent = 'Hit: -';
+}
+
+function setCam(m) {
+  camMode = m;
+  document.getElementById('btn1p').classList.toggle('active', m === '1p');
+  document.getElementById('btn3p').classList.toggle('active', m === '3p');
+  document.getElementById('crosshair').style.display = m === '1p' ? 'block' : 'none';
+  hand1P.visible = (m === '1p');
+  playerGroup.visible = (m === '3p');
+}
+
+function updateSliders() {
+  speedMult = parseFloat(document.getElementById('slSpeed').value);
+  scaleMult = parseFloat(document.getElementById('slScale').value);
+  alphaMult = parseFloat(document.getElementById('slAlpha').value);
+  document.getElementById('lblSpeed').textContent = speedMult.toFixed(2) + 'x';
+  document.getElementById('lblScale').textContent = scaleMult.toFixed(2) + 'x';
+  document.getElementById('lblAlpha').textContent = Math.round(alphaMult * 100) + '%';
+  allVfxMats.forEach(m => m.opacity = alphaMult);
+}
+
+function triggerAttack() {
+  hideAllVfx();
+  const maxC = (currentWeapon === 'bow') ? 2 : 3;
+  activeHit = combo;
+  combo = (combo + 1) % maxC;
+  comboReset = 1.6;
+  animTime = 0.0;
+  dummyFlash = (activeHit === maxC - 1) ? 0.28 : 0.18;
+  playWeaponSFX(currentWeapon, activeHit);
+  const label = (currentWeapon === 'bow')
+    ? (activeHit === 1 ? 'CHARGED SHOT ✦' : 'QUICK SHOT')
+    : (activeHit === 2 ? 'HIT 3 FINISHER ✦' : `HIT ${activeHit + 1}`);
+  document.getElementById('stMove').textContent = currentWeapon.toUpperCase();
+  document.getElementById('stCombo').textContent = label;
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button === 0) {
+    if (camMode === '3p') { isDragging = true; lastX = e.clientX; lastY = e.clientY; }
+    triggerAttack();
+  }
+});
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging || camMode !== '3p') return;
+  orbitYaw -= (e.clientX - lastX) * 0.008;
+  orbitPitch = Math.max(0.05, Math.min(1.2, orbitPitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); triggerAttack(); }
+  if (e.key === '1') selectWeapon('sword');
+  if (e.key === '2') selectWeapon('spear');
+  if (e.key === '3') selectWeapon('bow');
+  if (e.key === '4') selectWeapon('staff');
+  if (e.key === '5') selectWeapon('dagger');
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let prev = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - prev) / 1000);
+  prev = now;
+
+  if (comboReset > 0) { comboReset -= dt; if (comboReset <= 0) combo = 0; }
+
+  if (camMode === '1p') {
+    camera.position.set(0, 1.62, 0.25);
+    camera.lookAt(0, 1.38, -2.0);
+  } else {
+    camera.position.set(
+      Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist,
+      1.2 + Math.sin(orbitPitch) * orbitDist,
+      -0.65 + Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist
+    );
+    camera.lookAt(0, 1.25, -0.75);
+  }
+
+  const bob = Math.sin(now * 0.0025) * 0.010;
+  let hx = 0.56, hy = -0.44 + bob, hz = -0.78;
+  let rx = (currentWeapon === 'bow') ? 0.0 : -0.22, ry = (currentWeapon === 'bow') ? 0.04 : 0.18, rz = (currentWeapon === 'bow') ? 0.0 : 0.10;
+  let armX = (currentWeapon === 'bow') ? 1.38 : ((currentWeapon === 'spear') ? 0.52 : 0.32), armY = -0.08, armZ = 0.05, armPushZ = 0.0;
+
+  if (animTime >= 0) {
+    animTime += dt * speedMult;
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+    if (currentWeapon === 'sword' || currentWeapon === 'dagger') {
+      const isDg = (currentWeapon === 'dagger');
+      const rig = rigs[currentWeapon];
+      const isFin = (activeHit === 2);
+      const isRev = (activeHit === 1);
+      const dur = isDg ? (isFin ? 0.24 : 0.16) : (isFin ? 0.28 : 0.22);
+      const flipX = isRev ? 1.0 : -1.0;
+      const sc = isFin ? (isDg ? 1.22 : 1.32) : (isRev ? 1.05 : 1.0);
+      const tilt = isDg ? (isRev ? -38 : 36) : (isFin ? 14 : (isRev ? -28 : 30));
+
+      const vt = animTime - 0.02;
+      const t1 = dur * 0.22, t2 = dur * 0.58, t3 = dur * 0.82;
+      let af = (vt >= 0 && vt < t1) ? 0 : (vt >= t1 && vt < t2) ? 1 : (vt >= t2 && vt < t3) ? 2 : (vt >= t3 && vt < dur) ? 3 : -1;
+      rig.f.forEach((m, i) => m.visible = (i === af));
+      if (af >= 0) {
+        const p = Math.min(1, vt / dur);
+        rig.piv.rotation.order = 'ZYX';
+        rig.piv.rotation.set(THREE.MathUtils.degToRad(5), THREE.MathUtils.degToRad((-10 + 28 * p) * (-flipX)), THREE.MathUtils.degToRad(tilt));
+        rig.piv.scale.set(flipX * sc * scaleMult, sc * scaleMult, sc * scaleMult);
+        rig.echo.visible = isFin && (vt >= t1 && vt < t3);
+        if (rig.echo.visible) {
+          rig.echo.rotation.z = isDg ? THREE.MathUtils.degToRad(-72) : 0;
+          rig.echo.rotation.y = THREE.MathUtils.degToRad(-14 + 36 * ((vt - t1)/(t3 - t1)));
+        }
+        rig.star.visible = isFin ? (vt >= t1 && vt < t3) : (vt >= t1 && vt < t2);
+        if (rig.star.visible) {
+          const sp = (vt - t1) / ((isFin ? t3 : t2) - t1);
+          rig.star.scale.setScalar(isFin ? (1.35 - 0.55 * sp) : (0.55 * (1 - 0.5 * sp)));
+          rig.star.rotation.z = sp * 0.8;
+        }
+        rig.sparks.visible = true;
+        rig.sparks.scale.setScalar(Math.max(0, 1 - p) * (isFin ? 1.15 : 0.75));
+        rig.sparks.rotation.y = THREE.MathUtils.degToRad(35 * p * (-flipX));
+      } else {
+        rig.echo.visible = rig.star.visible = rig.sparks.visible = false;
+      }
+
+      const swDur = isDg ? 0.22 : (isFin ? 0.36 : 0.28);
+      if (animTime < swDur) {
+        const u = Math.sin((animTime / swDur) * Math.PI);
+        const dir = isRev ? -1 : 1;
+        hx -= 0.72 * u * dir; hy -= 0.24 * u; hz -= 0.22 * u;
+        rx -= 1.05 * u; ry += 1.05 * u * dir; rz += 1.15 * u * dir;
+        armX = 0.32 + 1.15 * u; armY = -0.08 + 1.15 * u * dir;
+      } else { animTime = -1; hideAllVfx(); }
+
+    } else if (currentWeapon === 'spear') {
+      const rig = rigs.spear;
+      const isFlurry = (activeHit === 2);
+      const isDouble = (activeHit === 1);
+      const dur = isFlurry ? 0.46 : (isDouble ? 0.28 : 0.22);
+      if (animTime < dur) {
+        rig.piv.scale.setScalar(scaleMult);
+        const schedule = isFlurry
+          ? [[0, 0.00, 0.20, 1.05], [1, 0.07, 0.20, 1.0], [2, 0.14, 0.22, 1.15], [3, 0.21, 0.24, 1.28]]
+          : (isDouble ? [[1, 0.00, 0.18, 1.0], [2, 0.08, 0.18, 1.08]] : [[0, 0.00, 0.20, 0.98]]);
+        rig.lances.forEach(m => m.visible = false);
+        let activeThrust = 0;
+        for (const [idx, t0, ld, zs] of schedule) {
+          const lt = animTime - t0;
+          if (lt >= 0 && lt < ld) {
+            const lp = lt / ld;
+            const m = rig.lances[idx];
+            m.visible = true;
+            const thick = lp < 0.25 ? (0.6 + 1.8 * lp) : Math.max(0.25, 1.05 - (lp - 0.25) * 1.1);
+            m.scale.set(thick, thick, zs * Math.min(1.12, lp * 4.0));
+            activeThrust = Math.max(activeThrust, Math.sin(lp * Math.PI));
+          }
+        }
+        // Sonic shock collars
+        const c1t = animTime - 0.02;
+        rig.col1.visible = (c1t >= 0 && c1t < 0.20);
+        if (rig.col1.visible) rig.col1.scale.setScalar(0.35 + (isFlurry ? 0.95 : 0.70) * (c1t / 0.20));
+        const c2t = animTime - (isFlurry ? 0.18 : 0.10);
+        rig.col2.visible = (isFlurry || isDouble) && (c2t >= 0 && c2t < 0.24);
+        if (rig.col2.visible) rig.col2.scale.setScalar(0.35 + (isFlurry ? 1.10 : 0.75) * (c2t / 0.24));
+
+        // Pierce glints
+        const g1t = animTime - 0.04;
+        rig.glints[0].visible = (g1t >= 0 && g1t < 0.15);
+        if (rig.glints[0].visible) rig.glints[0].scale.setScalar(0.9 * Math.sin((g1t / 0.15) * Math.PI));
+        const g2t = animTime - (isFlurry ? 0.24 : 0.12);
+        rig.glints[1].visible = (isFlurry || isDouble) && (g2t >= 0 && g2t < 0.19);
+        if (rig.glints[1].visible) rig.glints[1].scale.setScalar((isFlurry ? 1.4 : 0.95) * Math.sin((g2t / 0.19) * Math.PI));
+
+        // Rapid forward jabbing spear lunge!
+        hz -= (isFlurry ? 0.44 : 0.36) * activeThrust;
+        rx -= 0.45 * activeThrust;
+        armPushZ = -(isFlurry ? 0.36 : 0.28) * activeThrust;
+        armX = 0.52 + 0.16 * activeThrust;
+      } else { animTime = -1; hideAllVfx(); }
+
+    } else if (currentWeapon === 'bow') {
+      const rig = rigs.bow;
+      // Hit 0 = Fast Sonic Release (0.36s); Hit 1 = Full Charge Spiral (0.32s) -> Sonic Boom Release (0.38s)!
+      const isCharged = (activeHit === 1);
+      const chargeDur = isCharged ? 0.32 : 0.0;
+      const relDur = 0.38;
+      const total = chargeDur + relDur;
+      if (animTime < total) {
+        rig.piv.scale.setScalar(scaleMult);
+        if (animTime < chargeDur) {
+          // Phase 1: Spiraling wind motes gather into glowing full-charge star glint!
+          const cp = animTime / chargeDur;
+          rig.motes.visible = true;
+          rig.motes.position.z = -0.55;
+          rig.motes.scale.setScalar(1.6 - 1.35 * cp);
+          rig.motes.rotation.z = cp * 4.2;
+          rig.star.visible = (cp > 0.55);
+          if (rig.star.visible) rig.star.scale.setScalar(1.35 * ((cp - 0.55) / 0.45));
+          hz += 0.14 * cp; armX = 1.42; armPushZ = 0.08 * cp;
+        } else {
+          // Phase 2: Sonic Mach Boom + Twin Standing Mach Crescents + Boot Dust Ring + Razor Arrow Streak!
+          const rt = animTime - chargeDur;
+          const p = rt / relDur;
+          rig.star.visible = (rt < 0.11);
+          if (rig.star.visible) rig.star.scale.setScalar(1.45 * (1 - rt / 0.11));
+
+          rig.m1.visible = (rt < 0.34);
+          if (rig.m1.visible) { rig.m1.scale.setScalar(0.30 + 1.15 * (rt / 0.34)); rig.m1.rotation.z = p * 0.7; }
+          rig.m2.visible = (rt > 0.05 && rt < 0.36);
+          if (rig.m2.visible) rig.m2.scale.setScalar(0.35 + 1.05 * ((rt - 0.05) / 0.31));
+
+          rig.dust.visible = (rt < 0.35);
+          if (rig.dust.visible) rig.dust.scale.setScalar(0.35 + 1.25 * (rt / 0.35));
+
+          rig.arrow.visible = (rt < 0.30);
+          if (rig.arrow.visible) {
+            const ap = rt / 0.30;
+            rig.arrow.position.z = -0.25 - 2.4 * ap;
+            rig.arrow.scale.set(1 - 0.35 * ap, 1 - 0.35 * ap, 0.5 + 0.9 * Math.sin(ap * Math.PI));
+          }
+
+          rig.motes.visible = true;
+          rig.motes.position.z = -0.55 - 1.6 * p;
+          rig.motes.scale.setScalar(Math.max(0, 1 - p));
+          const rec = Math.sin(Math.min(1, p * 1.8) * Math.PI);
+          hz += 0.18 * rec; rx += 0.18 * rec;
+          armX = 1.38 + 0.14 * rec; armPushZ = 0.10 * rec;
+        }
+      } else { animTime = -1; hideAllVfx(); }
+
+    } else if (currentWeapon === 'staff') {
+      const rig = rigs.staff;
+      const isNova = (activeHit === 2);
+      const dur = isNova ? 0.34 : 0.26;
+      const spinDir = (activeHit === 1) ? -1 : 1;
+      const p = animTime / dur;
+      if (p < 1.0) {
+        rig.piv.scale.setScalar(scaleMult);
+        rig.r1.visible = p < 0.88;
+        if (rig.r1.visible) {
+          rig.r1.scale.setScalar(0.25 + (isNova ? 1.15 : 0.92) * easeOut(p));
+          rig.r1.rotation.z = p * 2.2 * spinDir;
+        }
+        rig.r2.visible = isNova && p > 0.18 && p < 0.92;
+        if (rig.r2.visible) {
+          rig.r2.scale.setScalar(0.4 + 1.15 * easeOut((p - 0.18) / 0.74));
+          rig.r2.rotation.z = -p * 2.6;
+        }
+        rig.bolt.visible = true;
+        rig.bolt.position.z = -(isNova ? 1.5 : 1.1) * p;
+        rig.bolt.scale.setScalar(0.4 + 0.85 * Math.sin(p * Math.PI));
+        rig.star.visible = p > 0.16 && p < 0.80;
+        if (rig.star.visible) {
+          const sp = (p - 0.16) / 0.64;
+          rig.star.scale.setScalar((isNova ? 1.4 : 0.75) * Math.sin(sp * Math.PI));
+          rig.star.rotation.z = sp * 1.1;
+        }
+        // Arcane staff raise & cast pulse!
+        const cast = Math.sin(p * Math.PI);
+        hy += 0.18 * cast; hz -= 0.14 * cast; rx -= 0.45 * cast;
+        armX = 0.32 + 1.25 * cast;
+      } else { animTime = -1; hideAllVfx(); }
+    }
+  }
+
+  rightArmPivot.position.set(0.37, 1.42, armPushZ);
+  rightArmPivot.rotation.order = 'YXZ';
+  rightArmPivot.rotation.set(armX, armY, armZ);
+  hand1P.position.set(hx, hy, hz);
+  hand1P.rotation.set(rx, ry, rz);
+
+  if (dummyFlash > 0) {
+    dummyFlash = Math.max(0, dummyFlash - dt);
+    const k = dummyFlash / 0.25;
+    dummyGroup.position.z = -1.85 - k * 0.18;
+    dummyGroup.rotation.x = -k * 0.14;
+    dummyMats.forEach(o => o.mat.color.copy(o.base).lerp(new THREE.Color(0xd93025), Math.min(1, k * 0.78)));
+  } else {
+    dummyGroup.position.z = -1.85;
+    dummyGroup.rotation.x = 0;
+  }
+
+  renderer.render(scene, camera);
+}
+animate(performance.now());
+</script>
+</body>
+</html>

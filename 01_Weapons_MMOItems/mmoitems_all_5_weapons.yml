@@ -1,0 +1,87 @@
+# =========================================================================
+# MMOItems Configs — Place each entry into its respective plugins/MMOItems/item/*.yml
+# (sword.yml, spear.yml, bow.yml, staff.yml, dagger.yml)
+# =========================================================================
+
+# --- sword.yml ---
+STARTER_WOODEN_SWORD:
+  base:
+    material: WOODEN_SWORD
+    name: '&fStarter Wooden Sword'
+    item-model: 'forge_weapons:starter_wooden_sword'
+    attack-damage: 5.0
+    attack-speed: 1.6
+    lore:
+      - '&7Balanced oak starter blade.'
+      - '&e[LMB] &f3-Hit Wind Slash Combo (Finisher ✦)'
+    ability:
+      sword_combo:
+        type: T1_SWORD_COMBO
+        mode: LEFT_CLICK
+        cooldown: 0.30
+
+# --- spear.yml ---
+STARTER_WOODEN_SPEAR:
+  base:
+    material: WOODEN_SWORD
+    name: '&fStarter Wooden Spear'
+    item-model: 'forge_weapons:starter_wooden_spear'
+    attack-damage: 5.5
+    attack-speed: 1.35
+    lore:
+      - '&7Iron-tipped wooden pike with extended reach.'
+      - '&e[LMB] &f3-Hit Piercing Thrust Combo (Sonic Ring ✦)'
+    ability:
+      spear_combo:
+        type: T1_SPEAR_COMBO
+        mode: LEFT_CLICK
+        cooldown: 0.35
+
+# --- bow.yml ---
+STARTER_WOODEN_BOW:
+  base:
+    material: BOW
+    name: '&fStarter Hunting Bow'
+    item-model: 'forge_weapons:starter_wooden_bow'
+    attack-damage: 5.0
+    lore:
+      - '&7Lightweight recurve oak hunting bow.'
+      - '&e[Shoot] &fWind-Ring Release & Gale Arrow Trail'
+    ability:
+      bow_release:
+        type: T1_BOW_RELEASE
+        mode: RIGHT_CLICK
+        cooldown: 0.45
+
+# --- staff.yml ---
+STARTER_WOODEN_STAFF:
+  base:
+    material: STICK
+    name: '&fApprentice Forest Staff'
+    item-model: 'forge_weapons:starter_wooden_staff'
+    magic-damage: 5.0
+    lore:
+      - '&7Oak shepherd crook channeling a forest wisp.'
+      - '&e[LMB] &f3-Hit Forest Rune Cast (Nova Burst ✦)'
+    ability:
+      staff_cast:
+        type: T1_STAFF_CAST
+        mode: LEFT_CLICK
+        cooldown: 0.40
+
+# --- dagger.yml ---
+STARTER_WOODEN_DAGGER:
+  base:
+    material: WOODEN_SWORD
+    name: '&fStarter Wooden Dagger'
+    item-model: 'forge_weapons:starter_wooden_dagger'
+    attack-damage: 3.5
+    attack-speed: 2.3
+    lore:
+      - '&7Fast, nimble carved oak dagger.'
+      - '&e[LMB] &fRapid 3-Hit Cross-X Flurry (Twin X ✦)'
+    ability:
+      dagger_combo:
+        type: T1_DAGGER_COMBO
+        mode: LEFT_CLICK
+        cooldown: 0.20

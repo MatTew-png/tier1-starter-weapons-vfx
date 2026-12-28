@@ -1,0 +1,11 @@
+# Place inside: plugins/MythicLib/skill/tier1_starter_weapons.yml
+T1_SWORD_COMBO:
+  mythicmobs-skill-id: MMO_T1_Sword_Combo
+T1_SPEAR_COMBO:
+  mythicmobs-skill-id: MMO_T1_Spear_Combo
+T1_BOW_RELEASE:
+  mythicmobs-skill-id: MMO_T1_Bow_Release
+T1_STAFF_CAST:
+  mythicmobs-skill-id: MMO_T1_Staff_Cast
+T1_DAGGER_COMBO:
+  mythicmobs-skill-id: MMO_T1_Dagger_Combo

@@ -1,0 +1,183 @@
+# =========================================================================
+# Tier 1 Starter 5-Weapon Combat VFX (ModelEngine R4 + MythicMobs + MMOItems)
+# 1. Copy all 5 .bbmodel files from 02_Combat_VFX_ModelEngine/ into:
+#      plugins/ModelEngine/blueprints/   then run: /meg reload
+# 2. Place Mobs in plugins/MythicMobs/Mobs/t1_vfx_dummies.yml
+# 3. Place Skills in plugins/MythicMobs/Skills/t1_starter_weapons_vfx.yml
+# =========================================================================
+
+# --- MOBS (plugins/MythicMobs/Mobs/t1_vfx_dummies.yml) ---
+VFX_T1_Sword_Dummy:
+  Type: ARMOR_STAND
+  Options: { Marker: true, Invisible: true, Invulnerable: true, NoGravity: true, Silent: true }
+  Modules: { ThreatTable: false }
+  Skills:
+    - model{mid=t1_sword_vfx;n=false;i=true;sync=true} @self ~onSpawn
+    - delay 8
+    - remove @self ~onSpawn
+
+VFX_T1_Spear_Dummy:
+  Type: ARMOR_STAND
+  Options: { Marker: true, Invisible: true, Invulnerable: true, NoGravity: true, Silent: true }
+  Modules: { ThreatTable: false }
+  Skills:
+    - model{mid=t1_spear_vfx;n=false;i=true;sync=true} @self ~onSpawn
+    - delay 8
+    - remove @self ~onSpawn
+
+VFX_T1_Bow_Dummy:
+  Type: ARMOR_STAND
+  Options: { Marker: true, Invisible: true, Invulnerable: true, NoGravity: true, Silent: true }
+  Modules: { ThreatTable: false }
+  Skills:
+    - model{mid=t1_bow_vfx;n=false;i=true;sync=true} @self ~onSpawn
+    - delay 8
+    - remove @self ~onSpawn
+
+VFX_T1_Staff_Dummy:
+  Type: ARMOR_STAND
+  Options: { Marker: true, Invisible: true, Invulnerable: true, NoGravity: true, Silent: true }
+  Modules: { ThreatTable: false }
+  Skills:
+    - model{mid=t1_staff_vfx;n=false;i=true;sync=true} @self ~onSpawn
+    - delay 9
+    - remove @self ~onSpawn
+
+VFX_T1_Dagger_Dummy:
+  Type: ARMOR_STAND
+  Options: { Marker: true, Invisible: true, Invulnerable: true, NoGravity: true, Silent: true }
+  Modules: { ThreatTable: false }
+  Skills:
+    - model{mid=t1_dagger_vfx;n=false;i=true;sync=true} @self ~onSpawn
+    - delay 7
+    - remove @self ~onSpawn
+
+# --- SKILLS (plugins/MythicMobs/Skills/t1_starter_weapons_vfx.yml) ---
+# 1. SWORD 3-HIT COMBO
+MMO_T1_Sword_Combo:
+  Skills:
+    - skill{s=MMO_T1_Sword_3} @self ?variableEquals{var=caster.t1_sw;value=2}
+    - skill{s=MMO_T1_Sword_2} @self ?variableEquals{var=caster.t1_sw;value=1}
+    - skill{s=MMO_T1_Sword_1} @self ?variableEquals{var=caster.t1_sw;value=0}
+    - skill{s=MMO_T1_Sword_1} @self ?!variableisset{var=caster.t1_sw}
+MMO_T1_Sword_1:
+  Skills:
+    - setvariable{var=caster.t1_sw;type=INTEGER;value=1;duration=35} @self
+    - sound{s=entity.player.attack.sweep;v=0.75;p=1.20} @self
+    - summon{type=VFX_T1_Sword_Dummy;amount=1} @Forward{f=0.2;y=0.0}
+    - delay 1
+    - state{mid=t1_sword_vfx;s=combo_1_slash;li=0;lo=0} @MIR{r=3;type=VFX_T1_Sword_Dummy}
+MMO_T1_Sword_2:
+  Skills:
+    - setvariable{var=caster.t1_sw;type=INTEGER;value=2;duration=35} @self
+    - sound{s=entity.player.attack.sweep;v=0.80;p=1.35} @self
+    - summon{type=VFX_T1_Sword_Dummy;amount=1} @Forward{f=0.2;y=0.0}
+    - delay 1
+    - state{mid=t1_sword_vfx;s=combo_2_reverse;li=0;lo=0} @MIR{r=3;type=VFX_T1_Sword_Dummy}
+MMO_T1_Sword_3:
+  Skills:
+    - setvariable{var=caster.t1_sw;type=INTEGER;value=0} @self
+    - sound{s=entity.player.attack.sweep;v=1.0;p=0.92} @self
+    - sound{s=entity.player.attack.crit;v=0.85;p=1.15} @self
+    - summon{type=VFX_T1_Sword_Dummy;amount=1} @Forward{f=0.25;y=0.0}
+    - delay 1
+    - state{mid=t1_sword_vfx;s=combo_3_finisher;li=0;lo=0} @MIR{r=3;type=VFX_T1_Sword_Dummy}
+
+# 2. SPEAR 3-HIT THRUST COMBO
+MMO_T1_Spear_Combo:
+  Skills:
+    - skill{s=MMO_T1_Spear_3} @self ?variableEquals{var=caster.t1_sp;value=2}
+    - skill{s=MMO_T1_Spear_2} @self ?variableEquals{var=caster.t1_sp;value=1}
+    - skill{s=MMO_T1_Spear_1} @self ?variableEquals{var=caster.t1_sp;value=0}
+    - skill{s=MMO_T1_Spear_1} @self ?!variableisset{var=caster.t1_sp}
+MMO_T1_Spear_1:
+  Skills:
+    - setvariable{var=caster.t1_sp;type=INTEGER;value=1;duration=35} @self
+    - sound{s=item.trident.throw;v=0.7;p=1.35} @self
+    - summon{type=VFX_T1_Spear_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_spear_vfx;s=combo_1_jab;li=0;lo=0} @MIR{r=3;type=VFX_T1_Spear_Dummy}
+MMO_T1_Spear_2:
+  Skills:
+    - setvariable{var=caster.t1_sp;type=INTEGER;value=2;duration=35} @self
+    - sound{s=item.trident.throw;v=0.75;p=1.50} @self
+    - summon{type=VFX_T1_Spear_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_spear_vfx;s=combo_2_double;li=0;lo=0} @MIR{r=3;type=VFX_T1_Spear_Dummy}
+MMO_T1_Spear_3:
+  Skills:
+    - setvariable{var=caster.t1_sp;type=INTEGER;value=0} @self
+    - sound{s=item.trident.throw;v=1.0;p=0.95} @self
+    - sound{s=entity.player.attack.crit;v=0.85;p=1.25} @self
+    - summon{type=VFX_T1_Spear_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_spear_vfx;s=combo_3_flurry;li=0;lo=0} @MIR{r=3;type=VFX_T1_Spear_Dummy}
+
+# 3. BOW CHARGE & SONIC RELEASE
+MMO_T1_Bow_Release:
+  Skills:
+    - sound{s=entity.arrow.shoot;v=0.85;p=1.15} @self
+    - sound{s=entity.player.attack.sweep;v=0.6;p=1.65} @self
+    - summon{type=VFX_T1_Bow_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_bow_vfx;s=bow_sonic_release;li=0;lo=0} @MIR{r=3;type=VFX_T1_Bow_Dummy}
+
+# 4. STAFF 3-HIT FOREST RUNE CAST
+MMO_T1_Staff_Cast:
+  Skills:
+    - skill{s=MMO_T1_Staff_3} @self ?variableEquals{var=caster.t1_st;value=2}
+    - skill{s=MMO_T1_Staff_2} @self ?variableEquals{var=caster.t1_st;value=1}
+    - skill{s=MMO_T1_Staff_1} @self ?variableEquals{var=caster.t1_st;value=0}
+    - skill{s=MMO_T1_Staff_1} @self ?!variableisset{var=caster.t1_st}
+MMO_T1_Staff_1:
+  Skills:
+    - setvariable{var=caster.t1_st;type=INTEGER;value=1;duration=40} @self
+    - sound{s=block.amethyst_block.chime;v=0.85;p=1.35} @self
+    - summon{type=VFX_T1_Staff_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_staff_vfx;s=cast_1_rune;li=0;lo=0} @MIR{r=3;type=VFX_T1_Staff_Dummy}
+MMO_T1_Staff_2:
+  Skills:
+    - setvariable{var=caster.t1_st;type=INTEGER;value=2;duration=40} @self
+    - sound{s=block.amethyst_block.chime;v=0.85;p=1.55} @self
+    - summon{type=VFX_T1_Staff_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_staff_vfx;s=cast_2_rune;li=0;lo=0} @MIR{r=3;type=VFX_T1_Staff_Dummy}
+MMO_T1_Staff_3:
+  Skills:
+    - setvariable{var=caster.t1_st;type=INTEGER;value=0} @self
+    - sound{s=block.amethyst_block.chime;v=1.0;p=1.0} @self
+    - sound{s=entity.experience_orb.pickup;v=0.8;p=1.2} @self
+    - summon{type=VFX_T1_Staff_Dummy;amount=1} @Forward{f=0.1;y=0.0}
+    - delay 1
+    - state{mid=t1_staff_vfx;s=cast_3_nova;li=0;lo=0} @MIR{r=3;type=VFX_T1_Staff_Dummy}
+
+# 5. DAGGER RAPID 3-HIT CROSS-X FLURRY
+MMO_T1_Dagger_Combo:
+  Skills:
+    - skill{s=MMO_T1_Dagger_3} @self ?variableEquals{var=caster.t1_dg;value=2}
+    - skill{s=MMO_T1_Dagger_2} @self ?variableEquals{var=caster.t1_dg;value=1}
+    - skill{s=MMO_T1_Dagger_1} @self ?variableEquals{var=caster.t1_dg;value=0}
+    - skill{s=MMO_T1_Dagger_1} @self ?!variableisset{var=caster.t1_dg}
+MMO_T1_Dagger_1:
+  Skills:
+    - setvariable{var=caster.t1_dg;type=INTEGER;value=1;duration=30} @self
+    - sound{s=entity.player.attack.sweep;v=0.65;p=1.65} @self
+    - summon{type=VFX_T1_Dagger_Dummy;amount=1} @Forward{f=0.25;y=0.0}
+    - delay 1
+    - state{mid=t1_dagger_vfx;s=combo_1_snap;li=0;lo=0} @MIR{r=3;type=VFX_T1_Dagger_Dummy}
+MMO_T1_Dagger_2:
+  Skills:
+    - setvariable{var=caster.t1_dg;type=INTEGER;value=2;duration=30} @self
+    - sound{s=entity.player.attack.sweep;v=0.65;p=1.80} @self
+    - summon{type=VFX_T1_Dagger_Dummy;amount=1} @Forward{f=0.25;y=0.0}
+    - delay 1
+    - state{mid=t1_dagger_vfx;s=combo_2_reverse;li=0;lo=0} @MIR{r=3;type=VFX_T1_Dagger_Dummy}
+MMO_T1_Dagger_3:
+  Skills:
+    - setvariable{var=caster.t1_dg;type=INTEGER;value=0} @self
+    - sound{s=entity.player.attack.sweep;v=0.90;p=1.35} @self
+    - sound{s=entity.player.attack.crit;v=0.85;p=1.45} @self
+    - summon{type=VFX_T1_Dagger_Dummy;amount=1} @Forward{f=0.25;y=0.0}
+    - delay 1
+    - state{mid=t1_dagger_vfx;s=combo_3_cross_x;li=0;lo=0} @MIR{r=3;type=VFX_T1_Dagger_Dummy}

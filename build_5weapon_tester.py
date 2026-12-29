@@ -1,5 +1,5 @@
 """
-Builds the Unified Interactive 5-Weapon 3D Combat Tester (test_all_5_weapons_3d.html).
+Builds the Unified Interactive 5-Weapon 3D Combat Tester (index.html).
 Embeds ALL 5 exact starter weapon JSONs + shared woodland texture + ALL 5 exact VFX textures as base64.
 Supports keys [1..5] to swap weapons, LMB / Space to execute each weapon's full combo/cast VFX,
 1st-Person & 3rd-Person cameras, Slow-Mo, Scale, and Opacity sliders.
@@ -12,7 +12,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 W_DIR = os.path.join(ROOT, "01_Weapons_MMOItems")
 V_DIR = os.path.join(ROOT, "02_Combat_VFX_ModelEngine")
-OUT_HTML = os.path.join(ROOT, "test_all_5_weapons_3d.html")
+OUT_HTML = os.path.join(ROOT, "index.html")
 
 
 def b64_png(path):

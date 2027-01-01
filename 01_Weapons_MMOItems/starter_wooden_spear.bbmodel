@@ -96,7 +96,7 @@
         }
       },
       "type": "cube",
-      "uuid": "bdbde7ba-e837-44cd-84f7-3295060be032",
+      "uuid": "6d70dc62-96c8-419c-a412-bf79eb29960e",
       "shade": true
     },
     {
@@ -178,7 +178,7 @@
         }
       },
       "type": "cube",
-      "uuid": "501a6e40-1503-4136-a246-c60b294f0fa3",
+      "uuid": "914afdad-c0ee-47ae-b859-e96bf7fa8523",
       "shade": true
     },
     {
@@ -260,7 +260,7 @@
         }
       },
       "type": "cube",
-      "uuid": "6957f847-be8d-4ca6-b753-f896d70e1d5f",
+      "uuid": "8a7e03bb-924c-4221-86e0-4781e48bc2bd",
       "shade": true
     },
     {
@@ -342,7 +342,7 @@
         }
       },
       "type": "cube",
-      "uuid": "86a5e957-e844-4ae6-8e42-a33149c64137",
+      "uuid": "5a6967fd-2374-4bc5-b915-85aa56014e70",
       "shade": true
     },
     {
@@ -424,7 +424,7 @@
         }
       },
       "type": "cube",
-      "uuid": "74b09742-4ec8-4b03-b68e-2aca2f791d9e",
+      "uuid": "b8bbfffe-2e00-4c17-948d-e2ec6b9547d7",
       "shade": true
     },
     {
@@ -506,7 +506,7 @@
         }
       },
       "type": "cube",
-      "uuid": "ca08dcb1-140d-4c03-b95b-792bb48f319a",
+      "uuid": "14b43e90-fdaf-4822-bc4c-8e46e8a7c672",
       "shade": true,
       "rotation": [
         0,
@@ -524,19 +524,19 @@
         8
       ],
       "color": 0,
-      "uuid": "6faaa0dc-b2e2-4e66-bc94-15cc51c7ef9c",
+      "uuid": "28a6a605-80d6-4882-8c56-f2f78f6cfd2a",
       "export": true,
       "isOpen": true,
       "locked": false,
       "visibility": true,
       "autouv": 0,
       "children": [
-        "bdbde7ba-e837-44cd-84f7-3295060be032",
-        "501a6e40-1503-4136-a246-c60b294f0fa3",
-        "6957f847-be8d-4ca6-b753-f896d70e1d5f",
-        "86a5e957-e844-4ae6-8e42-a33149c64137",
-        "74b09742-4ec8-4b03-b68e-2aca2f791d9e",
-        "ca08dcb1-140d-4c03-b95b-792bb48f319a"
+        "6d70dc62-96c8-419c-a412-bf79eb29960e",
+        "914afdad-c0ee-47ae-b859-e96bf7fa8523",
+        "8a7e03bb-924c-4221-86e0-4781e48bc2bd",
+        "5a6967fd-2374-4bc5-b915-85aa56014e70",
+        "b8bbfffe-2e00-4c17-948d-e2ec6b9547d7",
+        "14b43e90-fdaf-4822-bc4c-8e46e8a7c672"
       ]
     }
   ],
@@ -558,7 +558,7 @@
       "visible": true,
       "internal": true,
       "saved": true,
-      "uuid": "96dcc02c-eab2-4139-90d8-0fcbeabeb32d",
+      "uuid": "1725219e-b2ab-4ba5-905c-4fb6f6eb3ae6",
       "relative_path": "tier1_woodland_weapons.png",
       "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFa0lEQVR4nO2aXWgcRRzA/7uOPlQtfbFNBLFociTSxiSV0o+IX1DwQdAG+yJIDqKU9qHmzTatXxjqg9CKrZGz2KAE2hSjcopGYrTEJqG1d+Wu8WST9CtgtylIiDUIfTj5z93/OjvZ3du92/vayw+OnZmdaTr/mf/H/GeV+fixpK5dgOm4BrE/r0NTQy20te+AVes7FQAAet/QfiRTBwGxn1W7OH7swrSh35bmuqztP/8yCmfHx3n7xs2b4blnnuTv6d2BriDvmwvM7QCcDFETaLZ8Zwf+pxGciJP2QsLcDsCdgtStD9i+t4JWE1fSDFrpYqG6HYBqkk8fu8kj+K6YQmBiJXF1ntsAO/adiCsAcQD4Ccx0XkZuDw+ElPBAiJcPmOh8sVGhylGpgDrd+PAqKEdElfBaPVSocphT600c6thq8NdmTF+7yZ9HRzRFHNPVd0aRx4ttWBbjgdeCwYxrvDSV4M9H6hszbV7APun5CLa//JSrQTTBKzcW+LO7/zfoeaUN1q5ZaWgXGT43s2T8aEI31BEvJ+cEtqt7j+MAhiYy+/eioW3n8638KbdbYSYg4sQXnxvqcpQ3GR1FT+KZ52Bu/Dvy/aTu+o8eH4qblgnaCchkdLSo7pBRAf3/yaEEf7rZEU6IXV9QzMp2bWUbCh9yYAQJNGpQ5jDRA1jFAbKHEI2WFeK2LnsB1KUPNk7tgJ0RqzQYrbAoBKuTHuHU2vsyEOqqAL32NBTWPfYIZS2AxNV5qDYYrjDq/OCp044GHOvenjwfu8zLveGoEgl/kIxMnOX1zp5BQ+xPHgPPBGKb1ZkASmkEm7IkQojWTRv5k4RAk5e59Xgn6OGDBneIwpDrpXaZLJdBKAT89Yaj1ueFoT2GtmwhcMUIIJJecdoBtO2znRfkcLdcvAlzEwAh7a+/kSqEDgNY7IBKgqHxk62/nUG8HBvju4B2QKWjuB2AVp/KrS+8aTp+Iflf8tPFVPwwGI3ARNuuTD+6KUIhi7dQ8g3Sd+9sS05d+ZfbE1GlxIxRvrdCntgAM3DyO1c082eupMJxDYbPLX1HWSMvEqQMJU02IJXzB2iqXZkUjVf01z5eb3m6Q3FqA7adSWV2rg3FwEvEmyXKE+YDMzsJDhx5lccGvadiKAAIrNsE2sUJxzYAt32+E7c6m+DkceJeTN6gAm7C4GxxgKjzuYIL84PJv483S1CIs0CjkAxZ88QO0G/fBy+9uIXXafURXH38fRY6CYWmfu29Bf8bzGyr3fh9AGruvsVVABFVoFhxgJUKJPW5jH36Z/9b/KlFNDh+U4ejs3+43h1sa3A/12v9Nlr3peGqzFehw57GAFbHbVQBuxyFOHli90OPJd0KgTnpJKqAWejrFpqYnH2SJ4xxgBnyyueDitv9x/5+OD1i4nDToAoUGxRGMWyASkfhUt8My6pgl5e8//33+DPQGoDgAzX8lytqtgSorAL54lWKTRQCkZMRBBPQ/4q5f9ELeAXGHXa7js4EMkrNaqXkCZF86PnwW4MQxHopYGR5xUiw492D3N218OTGoKer/+X4rOJmxQuNSjZA3I59b++F6PhF+PqbsZJ5gbLNCBUbyhOI4Aea+bR9PHyXUQBNDbUGIcgJTK8NoBvwCxYxY536nPdOwESf94rBFfUXP/8lMBHTItSZWbgpJzAL4QWccue7RBHv6iqeBR7c8CysfrQeqhHVSadSqkChUfEs8Nf5EZibmbLs5GcvoDq9FvcrKsYB2dygr1UA0m7QLifoaxWANKU+Dpe1DdD8rAJ1DvIBVaEC1QrDO4DFe+yzwr5WAXCAn1WA8UgwrsHcTPkeiQuJ6qTTsgqs868KLLPMMlDV/A+TkRiHctgC9wAAAABJRU5ErkJggg=="
     }

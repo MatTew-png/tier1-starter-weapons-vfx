@@ -79,6 +79,12 @@ ORB_HI     = rgba("#8AF5C8")
 ORB_MID    = rgba("#38C496")
 ORB_SH     = rgba("#1A7D68")
 
+# Warm Coral & White Arrow Fletching (matches VfxSmith Bow Sonic Release palette!)
+FLETCH_HI  = rgba("#FFE8EA")
+FLETCH_MID = rgba("#F26468")
+FLETCH_SH  = rgba("#CC3242")
+FLETCH_OUT = rgba("#6B1D2A")
+
 
 # ---------------------------------------------------------------------------
 # SHARED 64x64 TIER 1 STARTER WEAPON ATLAS (Exact 2 px/unit!)
@@ -294,6 +300,33 @@ def build_shared_texture():
             else:
                 c = WAL_SH
             px(38 + x, 26 + y, c)
+
+    # 13. 3D WOODEN ARROW SHAFT (24x2 horizontal at 40, 42) + BROADHEAD (4x4 at 44, 26) + CORAL/WHITE FEATHER FLETCHING (8x6 at 44, 32)
+    for x in range(24):
+        px(40 + x, 42, OAK_EDGE if x % 5 == 0 else (OAK_HI if x < 20 else IRON_MID))
+        px(40 + x, 43, OAK_MID if x % 4 != 0 else OAK_SH)
+    broadhead = [
+        [IRON_HI,  IRON_HI,  IRON_HI,  IRON_MID],
+        [IRON_HI,  IRON_MID, IRON_MID, IRON_SH ],
+        [IRON_MID, IRON_SH,  IRON_MID, IRON_OUT],
+        [IRON_SH,  IRON_OUT, IRON_OUT, IRON_OUT],
+    ]
+    for y in range(4):
+        for x in range(4):
+            px(44 + x, 26 + y, broadhead[y][x])
+    # Crisp swept-back Minecraft feather fletching (8x6 at 44, 32): warm coral & white barbs!
+    fletch_rows = [
+        [FLETCH_HI,  FLETCH_HI,  FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_OUT, CLEAR],
+        [FLETCH_HI,  FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_SH,  FLETCH_OUT, FLETCH_OUT],
+        [FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_OUT, FLETCH_OUT, FLETCH_OUT, FLETCH_OUT],
+        [FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_OUT, FLETCH_OUT, FLETCH_OUT, FLETCH_OUT],
+        [FLETCH_HI,  FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_SH,  FLETCH_OUT, FLETCH_OUT],
+        [FLETCH_HI,  FLETCH_HI,  FLETCH_HI,  FLETCH_MID, FLETCH_MID, FLETCH_SH,  FLETCH_OUT, CLEAR],
+    ]
+    for y in range(6):
+        for x in range(8):
+            if fletch_rows[y][x] != CLEAR:
+                px(44 + x, 32 + y, fletch_rows[y][x])
 
     return tex
 
@@ -529,18 +562,54 @@ def make_spear(tex):
     return b
 
 
-def make_bow(tex):
-    """Curved Hunting Wooden Bow (Clean 22.5/45 deg recurve limbs + taut bowstring, X-plane curve!)."""
+def add_nocked_arrow(b, nock_x):
+    """Adds a full 3D Wooden Arrow horizontally along +X from nock_x (string contact) forward to iron broadhead tip!"""
+    shaft_uv = {
+        "north": uv_rect(40, 42, 24, 2), "south": uv_rect(40, 42, 24, 2),
+        "up":    uv_rect(40, 42, 24, 2), "down":  uv_rect(40, 42, 24, 2),
+        "east":  uv_rect(44, 26, 2, 2),  "west":  uv_rect(26, 20, 2, 2),
+    }
+    # 1. Carved Oak Arrow Shaft (length 15.0u, centered on Y=8, Z=8)
+    b.add_cube("arrow_shaft", [nock_x, 7.65, 7.65], [nock_x + 15.0, 8.35, 8.35], shaft_uv)
+    # 2. Iron Broadhead Socket & 45-Deg Pointed Arrowhead Tip (points strictly +X forward!)
+    head_x = nock_x + 15.0
+    b.add_cube("arrow_head_base", [head_x - 0.5, 7.35, 7.58], [head_x + 1.2, 8.65, 8.42], {
+        s: uv_rect(44, 26, 4, 4) for s in ALL_SIDES
+    })
+    hs = 1.15
+    b.add_cube("arrow_head_tip", [head_x + 1.2 - hs, 8.0 - hs, 7.62], [head_x + 1.2 + hs, 8.0 + hs, 8.38], {
+        s: uv_rect(44, 26, 4, 4) for s in ALL_SIDES
+    }, rot=[0, 0, 45], origin=[head_x + 1.2, 8.0, 8.0])
+    # 3. Crossed Warm Coral & White Feather Fletching (vertical & horizontal fins at arrow tail!)
+    f_uv_v = {
+        "north": uv_rect(44, 32, 7, 6), "south": uv_rect(44, 32, 7, 6),
+        "east":  uv_rect(44, 34, 2, 2), "west":  uv_rect(44, 34, 2, 2),
+        "up":    uv_rect(44, 34, 2, 2), "down":  uv_rect(44, 34, 2, 2),
+    }
+    f_uv_h = {
+        "up":    uv_rect(44, 32, 7, 6), "down":  uv_rect(44, 32, 7, 6),
+        "north": uv_rect(44, 34, 2, 2), "south": uv_rect(44, 34, 2, 2),
+        "east":  uv_rect(44, 34, 2, 2), "west":  uv_rect(44, 34, 2, 2),
+    }
+    b.add_cube("arrow_fletch_v", [nock_x + 0.2, 6.5, 7.90], [nock_x + 4.2, 9.5, 8.10], f_uv_v)
+    b.add_cube("arrow_fletch_h", [nock_x + 0.3, 7.90, 6.5], [nock_x + 4.3, 8.10, 9.5], f_uv_h)
+
+
+def make_bow(tex, pull_stage=None):
+    """Curved Hunting Wooden Bow (Standby + 3 Authentic Minecraft Pulling Stages with Flexing Limbs, V-String & 3D Arrow!).
+    Held upright in RIGHT HAND (+X belly faces forward -Z, -X bowstring faces player!)."""
+    # Exact upright 3D bow display transforms matching Minecraft right-hand hold!
     disp = {
-        "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1.0, -2.0, 2.5], "scale": [0.90, 0.90, 0.90]},
-        "thirdperson_lefthand":  {"rotation": [-80, -280, 40], "translation": [-1.0, -2.0, 2.5], "scale": [0.90, 0.90, 0.90]},
-        "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-        "firstperson_lefthand":  {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+        "thirdperson_righthand": {"rotation": [0, 90, 0],   "translation": [0.0, 2.5, 1.5],    "scale": [0.88, 0.88, 0.88]},
+        "thirdperson_lefthand":  {"rotation": [0, -90, 0],  "translation": [0.0, 2.5, 1.5],    "scale": [0.88, 0.88, 0.88]},
+        "firstperson_righthand": {"rotation": [0, 90, 8],   "translation": [1.5, 2.2, 0.5],    "scale": [0.68, 0.68, 0.68]},
+        "firstperson_lefthand":  {"rotation": [0, -90, -8], "translation": [1.5, 2.2, 0.5],    "scale": [0.68, 0.68, 0.68]},
         "gui":    {"rotation": [0, 0, -35], "translation": [1.76, -1.28, 0], "scale": [0.75, 0.75, 0.75]},
         "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],      "scale": [0.55, 0.55, 0.55]},
         "fixed":  {"rotation": [0, 180, -35], "translation": [-1.76, -1.28, 0], "scale": [0.75, 0.75, 0.75]},
     }
-    b = JavaWeaponBuilder("starter_wooden_bow", tex, disp)
+    name = "starter_wooden_bow" if pull_stage is None else f"starter_wooden_bow_pulling_{pull_stage}"
+    b = JavaWeaponBuilder(name, tex, disp)
     limb_uv = {
         "north": uv_rect(5, 28, 3, 16), "south": uv_rect(5, 28, 3, 16),
         "east": uv_rect(5, 28, 3, 16), "west": uv_rect(5, 28, 3, 16),
@@ -551,29 +620,58 @@ def make_bow(tex):
         "east": uv_rect(36, 8, 3, 3), "west": uv_rect(36, 8, 3, 3),
         "up": uv_rect(36, 8, 3, 3), "down": uv_rect(36, 8, 3, 3),
     }
+    str_uv = {
+        "north": uv_rect(9, 28, 2, 32), "south": uv_rect(9, 28, 2, 32),
+        "east": uv_rect(9, 28, 2, 32), "west": uv_rect(9, 28, 2, 32),
+        "up": uv_rect(9, 28, 2, 2), "down": uv_rect(9, 58, 2, 2),
+    }
+    # Slight progressive limb flex during pulling_0 / 1 / 2 (clean valid 22.5/45 deg Java steps!)
+    flex_x = 0.0 if pull_stage is None else (0.35 if pull_stage == 0 else (0.75 if pull_stage == 1 else 1.25))
     # 1. Wrapped Center Grip (X=9.5..11.0, Y=5.0..11.0, Z=7.25..8.75 — curved belly faces +X forward!)
     b.add_cube("bow_grip", [9.5, 5.0, 7.25], [11.0, 11.0, 8.75], {
         "north": uv_rect(12, 20, 3, 12), "south": uv_rect(12, 20, 3, 12),
         "east": uv_rect(12, 20, 3, 12), "west": uv_rect(12, 20, 3, 12),
         "up": uv_rect(16, 20, 3, 3), "down": uv_rect(16, 20, 3, 3),
     })
-    # 2 & 3. Upper & Lower Inner Limbs (angled 22.5 deg back toward -X, Z deflated 0.1u -> zero Z-fighting!)
+    # 2 & 3. Upper & Lower Inner Limbs
     b.add_cube("limb_up_1", [9.55, 10.6, 7.35], [10.95, 16.0, 8.65], limb_uv, rot=[0, 0, 22.5], origin=[10.25, 10.8, 8.0])
     b.add_cube("limb_dn_1", [9.55, 0.0,  7.35], [10.95, 5.4,  8.65], limb_uv, rot=[0, 0, -22.5], origin=[10.25, 5.2, 8.0])
-    # 4 & 5. Upper & Lower Outer Limbs (angled 45 deg gracefully back to nock tips, Z=[7.45, 8.55]!)
-    # Endpoint of limb_up_1: x = 10.25 - 5.2*sin(22.5) = 8.26, y = 10.8 + 5.2*cos(22.5) = 15.60
-    b.add_cube("limb_up_2", [7.6, 15.3, 7.45], [8.85, 20.0, 8.55], limb_uv, rot=[0, 0, 45], origin=[8.25, 15.5, 8.0])
-    b.add_cube("limb_dn_2", [7.6, -4.0, 7.45], [8.85, 0.7,  8.55], limb_uv, rot=[0, 0, -45], origin=[8.25, 0.5, 8.0])
-    # 6 & 7. Iron-Capped Recurve Nock Tips (at top & bottom ends of outer limbs!)
-    # Endpoint of limb_up_2: x = 8.25 - 4.5*sin(45) = 5.07, y = 15.5 + 4.5*cos(45) = 18.68
-    b.add_cube("nock_up", [4.55, 18.3, 7.35], [5.85, 20.1, 8.65], nock_uv, rot=[0, 0, 22.5], origin=[5.15, 18.7, 8.0])
-    b.add_cube("nock_dn", [4.55, -4.1, 7.35], [5.85, -2.3, 8.65], nock_uv, rot=[0, 0, -22.5], origin=[5.15, -2.7, 8.0])
-    # 8. Crisp Taut Bowstring connecting nock_dn (-3.5) to nock_up (19.5) at X=4.95!
-    b.add_cube("bowstring", [4.75, -3.5, 7.75], [5.25, 19.5, 8.25], {
-        "north": uv_rect(9, 28, 2, 32), "south": uv_rect(9, 28, 2, 32),
-        "east": uv_rect(9, 28, 2, 32), "west": uv_rect(9, 28, 2, 32),
-        "up": uv_rect(9, 28, 2, 2), "down": uv_rect(9, 58, 2, 2),
-    })
+    # 4 & 5. Upper & Lower Outer Limbs (flex slightly deeper inward as draw increases!)
+    b.add_cube("limb_up_2", [7.6 - flex_x * 0.4, 15.3 - flex_x * 0.3, 7.45], [8.85 - flex_x * 0.4, 20.0 - flex_x * 0.3, 8.55], limb_uv, rot=[0, 0, 45], origin=[8.25 - flex_x * 0.4, 15.5 - flex_x * 0.3, 8.0])
+    b.add_cube("limb_dn_2", [7.6 - flex_x * 0.4, -4.0 + flex_x * 0.3, 7.45], [8.85 - flex_x * 0.4, 0.7 + flex_x * 0.3, 8.55], limb_uv, rot=[0, 0, -45], origin=[8.25 - flex_x * 0.4, 0.5 + flex_x * 0.3, 8.0])
+    # 6 & 7. Iron-Capped Recurve Nock Tips
+    tip_x = 5.15 - flex_x
+    tip_y_up = 18.7 - flex_x * 0.5
+    tip_y_dn = -2.7 + flex_x * 0.5
+    b.add_cube("nock_up", [tip_x - 0.6, tip_y_up - 0.4, 7.35], [tip_x + 0.7, tip_y_up + 1.4, 8.65], nock_uv, rot=[0, 0, 22.5], origin=[tip_x, tip_y_up, 8.0])
+    b.add_cube("nock_dn", [tip_x - 0.6, tip_y_dn - 1.4, 7.35], [tip_x + 0.7, tip_y_dn + 0.4, 8.65], nock_uv, rot=[0, 0, -22.5], origin=[tip_x, tip_y_dn, 8.0])
+
+    # 8. Bowstring (Straight when standby; crisp V-bent string + 3D Nocked Wooden Arrow when pulling!)
+    if pull_stage is None:
+        b.add_cube("bowstring", [4.75, -3.5, 7.75], [5.25, 19.5, 8.25], str_uv)
+    else:
+        # Authentic V-string angle & arrow draw position per stage (pulling_0 / 1 / 2)
+        nock_x, s_ang, s_len = (2.6, 22.5, 11.4) if pull_stage == 0 else ((0.4, 22.5, 12.2) if pull_stage == 1 else (-2.2, 45.0, 12.6))
+        # Upper string half from (nock_x, 8.0) up-forward to upper nock tip
+        b.add_cube("bowstring_up", [nock_x - 0.22, 8.0, 7.78], [nock_x + 0.22, 8.0 + s_len, 8.22], str_uv, rot=[0, 0, -s_ang], origin=[nock_x, 8.0, 8.0])
+        # Lower string half from (nock_x, 8.0) down-forward to lower nock tip
+        b.add_cube("bowstring_dn", [nock_x - 0.22, 8.0 - s_len, 7.78], [nock_x + 0.22, 8.0, 8.22], str_uv, rot=[0, 0, s_ang], origin=[nock_x, 8.0, 8.0])
+        # Full 3D Wooden Arrow nocked right on the string!
+        add_nocked_arrow(b, nock_x)
+    return b
+
+
+def make_arrow(tex):
+    """Standalone 3D Starter Wooden Arrow (Oak shaft, iron broadhead, warm coral/white feather fletching)."""
+    disp = {
+        "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0.0, 2.0, 1.0], "scale": [0.80, 0.80, 0.80]},
+        "firstperson_righthand": {"rotation": [0, 90, 10], "translation": [1.0, 2.0, 0.5], "scale": [0.68, 0.68, 0.68]},
+        "gui":    {"rotation": [0, 0, 45],  "translation": [0.0, 0.0, 0], "scale": [0.95, 0.95, 0.95]},
+        "ground": {"rotation": [0, 0, 45],  "translation": [0, 3.0, 0],   "scale": [0.55, 0.55, 0.55]},
+        "fixed":  {"rotation": [0, 180, 45], "translation": [0, 0, 0],    "scale": [0.95, 0.95, 0.95]},
+    }
+    b = JavaWeaponBuilder("starter_wooden_arrow", tex, disp)
+    add_nocked_arrow(b, -0.5)
     return b
 
 
@@ -689,10 +787,51 @@ def main():
     tex.save(os.path.join(rp_tex, "tier1_woodland_weapons.png"), format="PNG")
     tex_b64 = img_to_b64(tex)
 
-    builders = [make_sword(tex), make_spear(tex), make_bow(tex), make_staff(tex), make_dagger(tex)]
+    builders = [
+        make_sword(tex),
+        make_spear(tex),
+        make_bow(tex, None),
+        make_bow(tex, 0),
+        make_bow(tex, 1),
+        make_bow(tex, 2),
+        make_arrow(tex),
+        make_staff(tex),
+        make_dagger(tex),
+    ]
     for b in builders:
         bb_path, cnt = b.export(out_dir, rp_models, rp_items, tex_path, tex_b64)
-        print(f"  [OK] {b.name:24s}  elements={cnt:2d}  warnings=0")
+        print(f"  [OK] {b.name:30s}  elements={cnt:2d}  warnings=0")
+
+    # Add legacy 1.20-1.21.3 bow pulling overrides inside starter_wooden_bow.json AND 1.21.4+ range_dispatch in items/starter_wooden_bow.json!
+    for bow_json_path in (os.path.join(out_dir, "starter_wooden_bow.json"), os.path.join(rp_models, "starter_wooden_bow.json")):
+        d = json.load(open(bow_json_path, encoding="utf-8"))
+        d["overrides"] = [
+            {"predicate": {"pulling": 1}, "model": "forge_weapons:item/starter_wooden_bow_pulling_0"},
+            {"predicate": {"pulling": 1, "pull": 0.65}, "model": "forge_weapons:item/starter_wooden_bow_pulling_1"},
+            {"predicate": {"pulling": 1, "pull": 0.90}, "model": "forge_weapons:item/starter_wooden_bow_pulling_2"},
+        ]
+        with open(bow_json_path, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=2)
+
+    bow_item_1214 = {
+        "model": {
+            "type": "minecraft:condition",
+            "property": "minecraft:using_item",
+            "on_false": {"type": "minecraft:model", "model": "forge_weapons:item/starter_wooden_bow"},
+            "on_true": {
+                "type": "minecraft:range_dispatch",
+                "property": "minecraft:use_duration",
+                "scale": 0.05,
+                "fallback": {"type": "minecraft:model", "model": "forge_weapons:item/starter_wooden_bow_pulling_0"},
+                "entries": [
+                    {"threshold": 0.65, "model": {"type": "minecraft:model", "model": "forge_weapons:item/starter_wooden_bow_pulling_1"}},
+                    {"threshold": 0.90, "model": {"type": "minecraft:model", "model": "forge_weapons:item/starter_wooden_bow_pulling_2"}},
+                ],
+            },
+        }
+    }
+    with open(os.path.join(rp_items, "starter_wooden_bow.json"), "w", encoding="utf-8") as f:
+        json.dump(bow_item_1214, f, indent=2)
 
     with open(os.path.join(rp_dir, "pack.mcmeta"), "w", encoding="utf-8") as f:
         json.dump({"pack": {"pack_format": 46, "description": "Tier 1 Starter Weapons Pack (5 Weapons) | Not official Minecraft"}}, f, indent=2)
@@ -801,7 +940,12 @@ starter_wooden_spear:
 starter_wooden_bow:
   itemname: "<white>Starter Hunting Bow"
   material: BOW
-  Pack: { model: "forge_weapons:item/starter_wooden_bow" }
+  Pack:
+    model: "forge_weapons:item/starter_wooden_bow"
+    pulling_models:
+      - "forge_weapons:item/starter_wooden_bow_pulling_0"
+      - "forge_weapons:item/starter_wooden_bow_pulling_1"
+      - "forge_weapons:item/starter_wooden_bow_pulling_2"
 starter_wooden_staff:
   itemname: "<white>Apprentice Forest Staff"
   material: STICK

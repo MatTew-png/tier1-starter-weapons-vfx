@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "pack_format": 46,
+    "description": "Optional BetterModel FPV Addon: hides vanilla 1P hand while keeping 95% GUI & 3P (`pri_` uses THIRDPERSON_RIGHTHAND!)"
+  }
+}

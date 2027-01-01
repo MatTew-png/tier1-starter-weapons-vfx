@@ -1,0 +1,125 @@
+# =========================================================================
+# BetterModel + MythicMobs Shared FPV Player-Limb & Combat VFX Config
+# Uses exact toxicity188/BetterModel mechanics (`playlimbanim`, `bm:model`, `bm:state`)
+#
+# INSTALL:
+# 1. Copy all 5 `bm_fpv_*.bbmodel` files into:  `plugins/BetterModel/players/`
+# 2. Copy all 5 `t1_*_vfx.bbmodel` files into:  `plugins/BetterModel/models/`
+# 3. Run `/bm reload` (BetterModel auto-generates Classic 4px & Slim 3px player skins!)
+# 4. (Optional) Layer `FPV_HideVanillaHand_ResourcePack_Addon/` above your Resource Pack
+#    -> hides vanilla 1st-person item while `pri_weapon` renders THIRDPERSON_RIGHTHAND cleanly!
+# 5. Place this file in `plugins/MythicMobs/Skills/t1_bettermodel_fpv.yml` & `/mm reload`
+#
+# WHY SHARED RIGS SCALE TO 200+ WEAPONS:
+# - Every `bm_fpv_*` rig uses `pri_weapon` (BetterModel RIGHT_ITEM tag).
+# - BetterModel automatically attaches whatever MMOItems weapon is in the player's
+#   main hand (including Bow pulling_0 / pulling_1 / pulling_2 + 3D Arrow!).
+# =========================================================================
+
+BM_FPV_Clear:
+  Skills:
+    - playlimbanim{m=bm_fpv_sword;r=true} @self
+    - playlimbanim{m=bm_fpv_spear;r=true} @self
+    - playlimbanim{m=bm_fpv_bow;r=true} @self
+    - playlimbanim{m=bm_fpv_staff;r=true} @self
+    - playlimbanim{m=bm_fpv_dagger;r=true} @self
+
+# --- 1. SWORD (Any Sword in MMOItems uses `bm_fpv_sword` via `pri_weapon`!) ---
+BM_FPV_Sword_Idle:
+  Skills:
+    - skill{s=BM_FPV_Clear} @self
+    - playlimbanim{m=bm_fpv_sword;a=idle;mode=loop} @self
+
+BM_FPV_Sword_Combo:
+  Skills:
+    - skill{s=BM_FPV_Sword_3} @self ?variableEquals{var=caster.t1_sw;value=2}
+    - skill{s=BM_FPV_Sword_2} @self ?variableEquals{var=caster.t1_sw;value=1}
+    - skill{s=BM_FPV_Sword_1} @self ?variableEquals{var=caster.t1_sw;value=0}
+    - skill{s=BM_FPV_Sword_1} @self ?!variableisset{var=caster.t1_sw}
+BM_FPV_Sword_1:
+  Skills:
+    - playlimbanim{m=bm_fpv_sword;a=combo_1_slash;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Sword_1} @self
+BM_FPV_Sword_2:
+  Skills:
+    - playlimbanim{m=bm_fpv_sword;a=combo_2_reverse;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Sword_2} @self
+BM_FPV_Sword_3:
+  Skills:
+    - playlimbanim{m=bm_fpv_sword;a=combo_3_finisher;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Sword_3} @self
+
+# --- 2. SPEAR (Planar Thrust Flurry) ---
+BM_FPV_Spear_Idle:
+  Skills:
+    - skill{s=BM_FPV_Clear} @self
+    - playlimbanim{m=bm_fpv_spear;a=idle;mode=loop} @self
+
+BM_FPV_Spear_Combo:
+  Skills:
+    - skill{s=BM_FPV_Spear_3} @self ?variableEquals{var=caster.t1_sp;value=2}
+    - skill{s=BM_FPV_Spear_2} @self ?variableEquals{var=caster.t1_sp;value=1}
+    - skill{s=BM_FPV_Spear_1} @self ?variableEquals{var=caster.t1_sp;value=0}
+    - skill{s=BM_FPV_Spear_1} @self ?!variableisset{var=caster.t1_sp}
+BM_FPV_Spear_1:
+  Skills:
+    - playlimbanim{m=bm_fpv_spear;a=combo_1_jab;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Spear_1} @self
+BM_FPV_Spear_2:
+  Skills:
+    - playlimbanim{m=bm_fpv_spear;a=combo_2_double;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Spear_2} @self
+BM_FPV_Spear_3:
+  Skills:
+    - playlimbanim{m=bm_fpv_spear;a=combo_3_flurry;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Spear_3} @self
+
+# --- 3. BOW (Right-Hand Bow `pri_weapon` + Left-Hand Draw + 4-Stage Bow & 3D Arrow!) ---
+BM_FPV_Bow_Charge:
+  Skills:
+    - playlimbanim{m=bm_fpv_bow;a=bow_charge;mode=hold;sp=1.0} @self
+
+BM_FPV_Bow_Release:
+  Skills:
+    - playlimbanim{m=bm_fpv_bow;a=bow_release;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Bow_Release} @self
+
+# --- 4. STAFF (Woodland Rune Cast) ---
+BM_FPV_Staff_Cast:
+  Skills:
+    - skill{s=BM_FPV_Staff_3} @self ?variableEquals{var=caster.t1_st;value=2}
+    - skill{s=BM_FPV_Staff_2} @self ?variableEquals{var=caster.t1_st;value=1}
+    - skill{s=BM_FPV_Staff_1} @self ?variableEquals{var=caster.t1_st;value=0}
+    - skill{s=BM_FPV_Staff_1} @self ?!variableisset{var=caster.t1_st}
+BM_FPV_Staff_1:
+  Skills:
+    - playlimbanim{m=bm_fpv_staff;a=cast_1_rune;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Staff_1} @self
+BM_FPV_Staff_2:
+  Skills:
+    - playlimbanim{m=bm_fpv_staff;a=cast_2_rune;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Staff_2} @self
+BM_FPV_Staff_3:
+  Skills:
+    - playlimbanim{m=bm_fpv_staff;a=cast_3_nova;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Staff_3} @self
+
+# --- 5. DAGGER (Dual Cross-X Flurry) ---
+BM_FPV_Dagger_Combo:
+  Skills:
+    - skill{s=BM_FPV_Dagger_3} @self ?variableEquals{var=caster.t1_dg;value=2}
+    - skill{s=BM_FPV_Dagger_2} @self ?variableEquals{var=caster.t1_dg;value=1}
+    - skill{s=BM_FPV_Dagger_1} @self ?variableEquals{var=caster.t1_dg;value=0}
+    - skill{s=BM_FPV_Dagger_1} @self ?!variableisset{var=caster.t1_dg}
+BM_FPV_Dagger_1:
+  Skills:
+    - playlimbanim{m=bm_fpv_dagger;a=combo_1_snap;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Dagger_1} @self
+BM_FPV_Dagger_2:
+  Skills:
+    - playlimbanim{m=bm_fpv_dagger;a=combo_2_reverse;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Dagger_2} @self
+BM_FPV_Dagger_3:
+  Skills:
+    - playlimbanim{m=bm_fpv_dagger;a=combo_3_cross_x;mode=once;sp=1.0} @self
+    - skill{s=MMO_T1_Dagger_3} @self

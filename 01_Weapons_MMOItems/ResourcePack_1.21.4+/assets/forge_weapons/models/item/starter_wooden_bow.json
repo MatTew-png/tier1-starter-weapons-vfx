@@ -627,48 +627,48 @@
   "display": {
     "thirdperson_righthand": {
       "rotation": [
-        -80,
-        260,
-        -40
+        0,
+        90,
+        0
       ],
       "translation": [
-        -1.0,
-        -2.0,
-        2.5
+        0.0,
+        2.5,
+        1.5
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.88,
+        0.88,
+        0.88
       ]
     },
     "thirdperson_lefthand": {
       "rotation": [
-        -80,
-        -280,
-        40
+        0,
+        -90,
+        0
       ],
       "translation": [
-        -1.0,
-        -2.0,
-        2.5
+        0.0,
+        2.5,
+        1.5
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.9
+        0.88,
+        0.88,
+        0.88
       ]
     },
     "firstperson_righthand": {
       "rotation": [
         0,
-        -90,
-        25
+        90,
+        8
       ],
       "translation": [
-        1.13,
-        3.2,
-        1.13
+        1.5,
+        2.2,
+        0.5
       ],
       "scale": [
         0.68,
@@ -679,13 +679,13 @@
     "firstperson_lefthand": {
       "rotation": [
         0,
-        90,
-        -25
+        -90,
+        -8
       ],
       "translation": [
-        1.13,
-        3.2,
-        1.13
+        1.5,
+        2.2,
+        0.5
       ],
       "scale": [
         0.68,
@@ -744,5 +744,27 @@
         0.75
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "forge_weapons:item/starter_wooden_bow_pulling_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "forge_weapons:item/starter_wooden_bow_pulling_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "forge_weapons:item/starter_wooden_bow_pulling_2"
+    }
+  ]
 }

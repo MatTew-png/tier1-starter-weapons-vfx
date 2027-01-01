@@ -26,6 +26,13 @@ weapons_json = {
     "staff":  json.load(open(os.path.join(W_DIR, "starter_wooden_staff.json"),  encoding="utf-8")),
     "dagger": json.load(open(os.path.join(W_DIR, "starter_wooden_dagger.json"), encoding="utf-8")),
 }
+bow_stages_json = [
+    json.load(open(os.path.join(W_DIR, "starter_wooden_bow.json"), encoding="utf-8")),
+    json.load(open(os.path.join(W_DIR, "starter_wooden_bow_pulling_0.json"), encoding="utf-8")),
+    json.load(open(os.path.join(W_DIR, "starter_wooden_bow_pulling_1.json"), encoding="utf-8")),
+    json.load(open(os.path.join(W_DIR, "starter_wooden_bow_pulling_2.json"), encoding="utf-8")),
+]
+arrow_json = json.load(open(os.path.join(W_DIR, "starter_wooden_arrow.json"), encoding="utf-8"))
 
 weapon_tex_b64 = b64_png(os.path.join(W_DIR, "tier1_woodland_weapons.png"))
 vfx_tex_b64 = {
@@ -107,8 +114,9 @@ html = f"""<!DOCTYPE html>
   </div>
   <div class="row" style="align-items:center;">
     <input id="skinInput" type="text" value="TewTus" placeholder="Minecraft IGN (e.g. TewTus)" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);background:#0f172a;color:#f1f5f9;font-size:11.5px;outline:none;">
-    <button onclick="loadPlayerSkin()" style="padding:6px 9px;">ใช้สกิน</button>
-    <button id="btnFpvArms" class="active" onclick="toggleFpvArms()" style="padding:6px 8px;">แขน FPV</button>
+    <button onclick="loadPlayerSkin()" style="padding:6px 8px;">สกิน</button>
+    <button id="btnSlim" onclick="toggleSlimSkin()" style="padding:6px 7px;">Classic</button>
+    <button id="btnFpvArms" class="active" onclick="toggleFpvArms()" style="padding:6px 7px;">แขน</button>
   </div>
   <div class="row">
     <button class="primary" onclick="triggerAttack()">คลิกตี / ยิง / ร่าย (LMB / Space)</button>
@@ -138,6 +146,8 @@ html = f"""<!DOCTYPE html>
 <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 <script>
 const WEAPONS_JSON = {json.dumps(weapons_json)};
+const BOW_STAGES_JSON = {json.dumps(bow_stages_json)};
+const ARROW_JSON = {json.dumps(arrow_json)};
 const WEAPON_TEX_URL = "{weapon_tex_b64}";
 const VFX_TEX_URLS = {json.dumps(vfx_tex_b64)};
 
@@ -303,30 +313,46 @@ fpvSkinTex.magFilter = fpvSkinTex.minFilter = THREE.NearestFilter;
 fpvSkinTex.colorSpace = THREE.SRGBColorSpace;
 const fpvArmMat = new THREE.MeshLambertMaterial({{ map: fpvSkinTex }});
 
-function makeSkinArmMesh(isLeft) {{
-  const geo = new THREE.BoxGeometry(0.19, 0.56, 0.19);
+function makeSkinArmGeo(isLeft, isSlim) {{
+  const aw = isSlim ? 3 : 4;
+  const geo = new THREE.BoxGeometry(isSlim ? 0.145 : 0.19, 0.56, 0.19);
   const uv = geo.attributes.uv;
-  // Standard MC 64x64 arm UV boxes (right arm: x=40,y=16; left arm: x=32,y=48)
+  // Exact Minecraft 64x64 Classic (4px) & Slim/Alex (3px) arm UV layout!
   const ox = isLeft ? 32 : 40, oy = isLeft ? 48 : 16;
   const setFace = (fi, u0, v0, u1, v1) => {{
     const b = fi * 4;
     uv.setXY(b+0, u0/64, 1-v0/64); uv.setXY(b+1, u1/64, 1-v0/64);
     uv.setXY(b+2, u0/64, 1-v1/64); uv.setXY(b+3, u1/64, 1-v1/64);
   }};
-  // Three.js BoxGeometry face order: east(+X), west(-X), up(+Y), down(-Y), south(+Z), north(-Z)
-  setFace(0, ox+0,  oy+4, ox+4,  oy+16);
-  setFace(1, ox+8,  oy+4, ox+12, oy+16);
-  setFace(2, ox+4,  oy+0, ox+8,  oy+4);
-  setFace(3, ox+8,  oy+0, ox+12, oy+4);
-  setFace(4, ox+12, oy+4, ox+16, oy+16);
-  setFace(5, ox+4,  oy+4, ox+8,  oy+16);
+  // Three.js BoxGeometry faces: east(+X), west(-X), up(+Y), down(-Y), south(+Z), north(-Z)
+  setFace(0, ox+0,      oy+4, ox+4,        oy+16);
+  setFace(1, ox+4+aw,   oy+4, ox+8+aw,     oy+16);
+  setFace(2, ox+4,      oy+0, ox+4+aw,     oy+4);
+  setFace(3, ox+4+aw,   oy+0, ox+4+aw*2,   oy+4);
+  setFace(4, ox+8+aw,   oy+4, ox+8+aw*2,   oy+16);
+  setFace(5, ox+4,      oy+4, ox+4+aw,     oy+16);
   uv.needsUpdate = true;
-  const mesh = new THREE.Mesh(geo, fpvArmMat);
-  // Arm extends from fist (y=0, z=0) backward toward shoulder (+Z)
+  return geo;
+}}
+
+function makeSkinArmMesh(isLeft) {{
+  const mesh = new THREE.Mesh(makeSkinArmGeo(isLeft, false), fpvArmMat);
   mesh.rotation.x = Math.PI / 2 - 0.18;
   mesh.position.set(0, -0.09, 0.25);
   return mesh;
 }}
+
+let isSlimSkin = false;
+function applySlimMode(slim) {{
+  isSlimSkin = !!slim;
+  document.getElementById('btnSlim').textContent = isSlimSkin ? 'Slim' : 'Classic';
+  document.getElementById('btnSlim').classList.toggle('active', isSlimSkin);
+  fpvRightArmMesh.geometry.dispose();
+  fpvLeftArmMesh.geometry.dispose();
+  fpvRightArmMesh.geometry = makeSkinArmGeo(false, isSlimSkin);
+  fpvLeftArmMesh.geometry  = makeSkinArmGeo(true,  isSlimSkin);
+}}
+function toggleSlimSkin() {{ applySlimMode(!isSlimSkin); }}
 
 let showFpvArms = true;
 function toggleFpvArms() {{
@@ -346,11 +372,14 @@ function loadPlayerSkin(ignOverride) {{
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0, 64, 64);
     if (img.height === 32) {{ ctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16); }}
+    // Auto-detect Minecraft Slim (Alex 3px) skin: pixel (54, 20) is transparent on Slim skins!
+    const px = ctx.getImageData(54, 20, 1, 1).data;
+    const detectedSlim = (img.height === 64 && px[3] === 0);
+    applySlimMode(detectedSlim);
     fpvSkinTex.image = c; fpvSkinTex.needsUpdate = true;
-    document.getElementById('stMove').textContent = 'SKIN: ' + ign;
+    document.getElementById('stMove').textContent = 'SKIN: ' + ign + (detectedSlim ? ' (Slim)' : ' (Classic)');
   }};
   img.onerror = () => {{
-    // Fallback to Crafatar/mc-heads if minotar is blocked
     if (!img.dataset.fb) {{ img.dataset.fb = '1'; img.src = 'https://mc-heads.net/skin/' + encodeURIComponent(ign); }}
   }};
   img.src = 'https://minotar.net/skin/' + encodeURIComponent(ign);
@@ -367,25 +396,61 @@ camera.add(offHand1P);
 scene.add(camera);
 loadPlayerSkin('TewTus');
 
+// Build ALL 4 Bow stages (standby + pulling_0/1/2 with flexing limbs, V-string & 3D arrow!) in RIGHT HAND just like Minecraft!
+const bowStageMeshes1P = [], bowStageMeshes3P = [];
 const meshes1P = {{}}, meshes3P = {{}};
 for (const k of Object.keys(WEAPONS_JSON)) {{
   const meta = WEAPON_META[k];
-  const m1 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
-  m1.rotation.y = Math.PI / 2;
-  m1.scale.setScalar(meta.scale1p);
-  m1.visible = (k === 'sword');
-  if (k === 'bow') offHand1P.add(m1); else hand1P.add(m1);
-  meshes1P[k] = m1;
+  if (k === 'bow') {{
+    const g1 = new THREE.Group(), g3 = new THREE.Group();
+    for (let s = 0; s < 4; s++) {{
+      const bm1 = buildWeaponMesh(BOW_STAGES_JSON[s], meta.gripY);
+      bm1.rotation.y = Math.PI / 2;
+      bm1.scale.setScalar(meta.scale1p);
+      bm1.visible = (s === 0);
+      g1.add(bm1); bowStageMeshes1P.push(bm1);
 
-  const m3 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
-  m3.scale.setScalar(meta.scale3p);
-  m3.position.set(0, -0.60, -0.10);
-  m3.rotation.order = 'XYZ';
-  m3.rotation.set(THREE.MathUtils.degToRad(meta.pitch3p), meta.rotY3p, 0);
-  m3.visible = (k === 'sword');
-  rightArmPivot.add(m3);
-  meshes3P[k] = m3;
+      const bm3 = buildWeaponMesh(BOW_STAGES_JSON[s], meta.gripY);
+      bm3.scale.setScalar(meta.scale3p);
+      bm3.position.set(0, -0.60, -0.10);
+      bm3.rotation.order = 'XYZ';
+      bm3.rotation.set(THREE.MathUtils.degToRad(meta.pitch3p), meta.rotY3p, 0);
+      bm3.visible = (s === 0);
+      g3.add(bm3); bowStageMeshes3P.push(bm3);
+    }}
+    g1.visible = false; g3.visible = false;
+    hand1P.add(g1); rightArmPivot.add(g3);
+    meshes1P.bow = g1; meshes3P.bow = g3;
+  }} else {{
+    const m1 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
+    m1.rotation.y = Math.PI / 2;
+    m1.scale.setScalar(meta.scale1p);
+    m1.visible = (k === 'sword');
+    hand1P.add(m1);
+    meshes1P[k] = m1;
+
+    const m3 = buildWeaponMesh(WEAPONS_JSON[k], meta.gripY);
+    m3.scale.setScalar(meta.scale3p);
+    m3.position.set(0, -0.60, -0.10);
+    m3.rotation.order = 'XYZ';
+    m3.rotation.set(THREE.MathUtils.degToRad(meta.pitch3p), meta.rotY3p, 0);
+    m3.visible = (k === 'sword');
+    rightArmPivot.add(m3);
+    meshes3P[k] = m3;
+  }}
 }}
+function setBowPullStage(stageIdx) {{
+  for (let s = 0; s < 4; s++) {{
+    bowStageMeshes1P[s].visible = (s === stageIdx);
+    bowStageMeshes3P[s].visible = (s === stageIdx);
+  }}
+}}
+// Real 3D flying Wooden Arrow mesh fired on Bow release!
+const flyingArrow3D = buildWeaponMesh(ARROW_JSON, 8.0);
+flyingArrow3D.rotation.y = Math.PI / 2;
+flyingArrow3D.scale.setScalar(0.85);
+flyingArrow3D.visible = false;
+scene.add(flyingArrow3D);
 
 // Helper to build textured VFX quads
 const allVfxMats = [];
@@ -568,6 +633,8 @@ function hideAllVfx() {{
   rigs.spear.col1.visible = rigs.spear.col2.visible = false;
   rigs.spear.glints.forEach(m => m.visible = false);
   rigs.bow.m1.visible = rigs.bow.m2.visible = rigs.bow.dust.visible = rigs.bow.arrow.visible = rigs.bow.star.visible = rigs.bow.motes.visible = false;
+  flyingArrow3D.visible = false;
+  setBowPullStage(0);
   rigs.staff.r1.visible = rigs.staff.r2.visible = rigs.staff.bolt.visible = rigs.staff.star.visible = false;
 }}
 
@@ -712,12 +779,13 @@ function animate(now) {{
   }}
 
   const bob = Math.sin(now * 0.0025) * 0.010;
-  let hx = (currentWeapon === 'bow') ? 0.44 : 0.54, hy = -0.42 + bob, hz = -0.74;
-  let rx = (currentWeapon === 'bow') ? -0.10 : -0.22, ry = (currentWeapon === 'bow') ? -0.20 : 0.16, rz = (currentWeapon === 'bow') ? 0.08 : 0.08;
-  let lx = (currentWeapon === 'bow') ? -0.34 : ((currentWeapon === 'spear') ? -0.26 : -0.52);
-  let ly = (currentWeapon === 'bow') ? -0.34 + bob : -0.52 + bob * 0.8;
-  let lz = (currentWeapon === 'bow') ? -0.82 : ((currentWeapon === 'spear') ? -0.88 : -0.68);
-  let lrx = (currentWeapon === 'bow') ? 0.0 : -0.18, lry = (currentWeapon === 'bow') ? 0.06 : -0.22, lrz = -0.10;
+  // Authentic Minecraft Right-Hand Bow hold (`hand1P` on right side, `offHand1P` on left ready to draw string!)
+  let hx = (currentWeapon === 'bow') ? 0.44 : 0.54, hy = (currentWeapon === 'bow') ? -0.34 + bob : -0.42 + bob, hz = (currentWeapon === 'bow') ? -0.80 : -0.74;
+  let rx = (currentWeapon === 'bow') ? -0.02 : -0.22, ry = (currentWeapon === 'bow') ? 0.06 : 0.16, rz = (currentWeapon === 'bow') ? -0.04 : 0.08;
+  let lx = (currentWeapon === 'bow') ? -0.46 : ((currentWeapon === 'spear') ? -0.26 : -0.52);
+  let ly = (currentWeapon === 'bow') ? -0.48 + bob * 0.8 : -0.52 + bob * 0.8;
+  let lz = (currentWeapon === 'bow') ? -0.72 : ((currentWeapon === 'spear') ? -0.88 : -0.68);
+  let lrx = -0.18, lry = -0.22, lrz = -0.10;
   let armX = (currentWeapon === 'bow') ? 1.38 : ((currentWeapon === 'spear') ? 0.52 : 0.32), armY = -0.08, armZ = 0.05, armPushZ = 0.0;
 
   if (animTime >= 0) {{
@@ -823,28 +891,37 @@ function animate(now) {{
 
     }} else if (currentWeapon === 'bow') {{
       const rig = rigs.bow;
-      // Hit 0 = Fast Sonic Release (0.36s); Hit 1 = Full Charge Spiral (0.32s) -> Sonic Boom Release (0.38s)!
+      // Authentic Minecraft Bow Draw Stages: Hit 0 = Quick Draw (0.28s) -> Release; Hit 1 = Full Charge Draw (0.68s -> pulling_0/1/2 + quiver) -> Sonic Release!
       const isCharged = (activeHit === 1);
-      const chargeDur = isCharged ? 0.44 : 0.0;
+      const chargeDur = isCharged ? 0.68 : 0.28;
       const relDur = 0.60;
       const total = chargeDur + relDur;
       if (animTime < total) {{
         rig.piv.scale.setScalar(scaleMult);
         if (animTime < chargeDur) {{
-          // Phase 1: Spiraling wind motes gather into glowing full-charge star glint!
+          // Phase 1: Right hand centers Bow steady; Left hand reaches across & draws bowstring + 3D Arrow through pulling_0 -> 1 -> 2!
           const cp = animTime / chargeDur;
-          rig.motes.visible = true;
-          rig.motes.position.z = -0.55;
-          rig.motes.scale.setScalar(1.65 - 1.35 * cp);
-          rig.motes.rotation.z = cp * 4.5;
-          rig.star.visible = (cp > 0.50);
-          if (rig.star.visible) rig.star.scale.setScalar(1.40 * ((cp - 0.50) / 0.50));
-          // Right hand draws bowstring toward cheek while left hand steadies bow!
-          hx -= 0.34 * cp; hy += 0.12 * cp; hz += 0.26 * cp;
-          lx += 0.08 * cp; lz -= 0.08 * cp;
-          armX = 1.42; armPushZ = 0.08 * cp;
+          const stage = isCharged ? (cp < 0.34 ? 1 : (cp < 0.72 ? 2 : 3)) : (cp < 0.5 ? 1 : 2);
+          setBowPullStage(stage);
+          const quiver = (stage === 3) ? Math.sin(now * 0.075) * 0.008 : 0.0;
+          // Right hand brings bow smoothly slightly toward center-right (just like Minecraft!)
+          hx -= 0.14 * Math.min(1, cp * 2.2); hy += 0.06 * Math.min(1, cp * 2.2) + quiver; hz -= 0.06 * cp;
+          ry += 0.14 * Math.min(1, cp * 2.0);
+          // Left hand reaches across to grip bowstring & pulls back smoothly!
+          lx += 0.56 * Math.min(1, cp * 2.0); ly += 0.14 * Math.min(1, cp * 2.0) + quiver; lz += (-0.10 + 0.34 * cp);
+          lry -= 0.42 * Math.min(1, cp * 2.0); lrz += 0.18 * cp;
+          if (isCharged) {{
+            rig.motes.visible = true;
+            rig.motes.position.z = -0.55;
+            rig.motes.scale.setScalar(1.65 - 1.35 * cp);
+            rig.motes.rotation.z = cp * 4.5;
+            rig.star.visible = (cp > 0.65);
+            if (rig.star.visible) rig.star.scale.setScalar(1.40 * ((cp - 0.65) / 0.35));
+          }}
+          armX = 1.42; armPushZ = 0.06 * cp;
         }} else {{
-          // Phase 2: Sonic Mach Boom + Twin Standing Mach Crescents + Boot Dust Ring + Razor Arrow Streak!
+          // Phase 2: Bow snaps straight back to standby; 3D Wooden Arrow + Sonic Mach Boom launch straight at Zombie!
+          setBowPullStage(0);
           const rt = animTime - chargeDur;
           const p = rt / relDur;
           rig.star.visible = (rt < 0.20);
@@ -864,13 +941,19 @@ function animate(now) {{
             rig.arrow.position.z = -0.25 - 2.6 * ap;
             rig.arrow.scale.set(1 - 0.30 * ap, 1 - 0.30 * ap, 0.5 + 0.9 * Math.sin(ap * Math.PI));
           }}
+          // Flying 3D Wooden Arrow zips cleanly from bow grip straight into the Zombie!
+          flyingArrow3D.visible = (rt < 0.38);
+          if (flyingArrow3D.visible) {{
+            const fp = Math.min(1, rt / 0.16);
+            flyingArrow3D.position.set(0.06, 1.38, -0.55 - 1.55 * fp);
+          }}
 
           rig.motes.visible = true;
           rig.motes.position.z = -0.55 - 1.6 * p;
           rig.motes.scale.setScalar(Math.max(0, 1 - p));
           const rec = Math.sin(Math.min(1, p * 1.8) * Math.PI);
-          hx += 0.10 * rec; hz += 0.22 * rec;
-          lz += 0.14 * rec; lrx += 0.20 * rec;
+          hz += 0.14 * rec; rx += 0.18 * rec;
+          lx += 0.15 * (1 - p); lz += 0.24 * rec;
           armX = 1.38 + 0.14 * rec; armPushZ = 0.10 * rec;
         }}
       }} else {{ animTime = -1; hideAllVfx(); }}

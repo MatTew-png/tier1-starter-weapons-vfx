@@ -69,7 +69,18 @@ To keep Starter Tier 1 VFX crisp and grounded (matching VfxSmith's `Planar thrus
 3. **Restrained 6–8 Color Palette:** Pure white/cream core + 1 muted theme accent + dark `1px` rim.
 4. **Guardrails:** `hard point-filtered pixels, crisp 1px rim, snappy 16-24 frames, restrained starter tier 1 scale, no heavy fire, no huge explosion, no soft glow blur.`
 
-## 8. Mandatory Compliance
+## 8. BetterModel Shared FPV Player-Limb Rigs & 4-Stage Bow Standard
+
+When targeting **BetterModel** (`toxicity188/BetterModel`, NOT ModelEngine):
+- **Folders:** `plugins/BetterModel/players/` for FPV/player rigs; `plugins/BetterModel/models/` for combat VFX.
+- **Exact `BoneTags.java` Hierarchy (Shared Rig — 1 rig per weapon class scales to 100+ MMOItems weapons!):**
+  - `hi_` (`HEAD_WITH_CHILDREN`): tracks player camera Yaw + Pitch with child arms.
+  - `pra_` + `prfa_` (Right upper arm + forearm) and `pla_` + `plfa_` (Left upper arm + forearm): native Classic (`4px`) & Slim (`3px`) player skin rendering.
+  - `pri_` / `pli_` (`RIGHT_ITEM` / `LEFT_ITEM`): auto-renders the player's actual held MMOItems weapon using `THIRDPERSON_RIGHTHAND` transform — so hiding `firstperson_righthand` (`scale: 0`) hides vanilla hand while keeping GUI `95%` and `pri_` visible!
+- **MythicMobs Mechanic (`PlayLimbAnimMechanic`):** `- playlimbanim{m=bm_fpv_<class>;a=<anim>;mode=once|loop|hold;sp=1.0} @self` (remove with `r=true`).
+- **Authentic Minecraft Bow:** Always hold the Bow in the **RIGHT HAND (`pri_weapon`)** while the **LEFT HAND** draws the bowstring back. Export 4 models (`bow`, `bow_pulling_0`, `bow_pulling_1`, `bow_pulling_2` with flexing limbs, V-string, and 3D nocked arrow) + standalone `arrow` + 1.21.4+ `items/*.json` (`minecraft:using_item` + `minecraft:use_duration` thresholds `0.65 / 0.90`).
+
+## 9. Mandatory Compliance
 
 Include the non-official disclaimer on every distributed README/pack per `docs/USAGE_GUIDELINES_COMPLIANCE.md`:
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**

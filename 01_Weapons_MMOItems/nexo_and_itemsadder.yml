@@ -10,7 +10,12 @@ starter_wooden_spear:
 starter_wooden_bow:
   itemname: "<white>Starter Hunting Bow"
   material: BOW
-  Pack: { model: "forge_weapons:item/starter_wooden_bow" }
+  Pack:
+    model: "forge_weapons:item/starter_wooden_bow"
+    pulling_models:
+      - "forge_weapons:item/starter_wooden_bow_pulling_0"
+      - "forge_weapons:item/starter_wooden_bow_pulling_1"
+      - "forge_weapons:item/starter_wooden_bow_pulling_2"
 starter_wooden_staff:
   itemname: "<white>Apprentice Forest Staff"
   material: STICK
